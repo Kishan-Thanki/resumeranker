@@ -1,5 +1,6 @@
 [project]
-name = "resumeranker-analysis"
+name = "resumeranker-analysis-engine"
+
 version = "0.1.0"
 description = "Analysis engine for ResumeRanker"
 requires-python = ">=3.12"

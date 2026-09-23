@@ -1487,7 +1487,7 @@ wheels = [
 ]
 
 [[package]]
-name = "resumeranker-analysis"
+name = "resumeranker-analysis-engine"
 version = "0.1.0"
 source = { editable = "." }
 dependencies = [

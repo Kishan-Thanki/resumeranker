@@ -27,13 +27,13 @@ The goal is to move hiring evaluation from intuition toward transparent, explain
 Browser
    |
    v
-Caddy Reverse Proxy
+Caddy Reverse Proxy (analysis_proxy)
    |
    v
-Streamlit Analysis Dashboard
+Streamlit Analysis Dashboard (analysis_dashboard)
    |
    v
-Analysis gRPC Service
+Analysis gRPC Engine (analysis_engine)
    |
    v
 Resume + job analysis pipeline
@@ -41,17 +41,19 @@ Resume + job analysis pipeline
 
 ## Core components
 
-### Analysis Service
+### Analysis Engine
 
-[`analysis/`](analysis/) is the backend engine. It processes the resume and job description, extracts structured claims and requirements, compares them, and returns a scored fit result with supporting evidence.
+[`analysis_engine/`](analysis_engine/) is the backend engine. It processes the resume and job description, extracts structured claims and requirements, compares them, and returns a scored fit result with supporting evidence.
+
 
 ### Analysis Dashboard
 
 [`analysis_dashboard/`](analysis_dashboard/) is the user-facing interface. It presents the analysis in a readable format and helps users explore candidate fit across sections and evidence points.
 
-### Caddy Proxy
+### Analysis Proxy
 
-[`proxy/`](proxy/) is the public entry point and reverse proxy. It fronts the dashboard and handles secure HTTP routing for the deployed application.
+[`analysis_proxy/`](analysis_proxy/) is the public entry point and reverse proxy. It fronts the dashboard and handles secure HTTP routing for the deployed application.
+
 
 ### Shared Contract
 

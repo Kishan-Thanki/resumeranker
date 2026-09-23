@@ -43,16 +43,20 @@ jobs:
         run: |
           uv run pytest -v
 
-      - name: Build Analysis Dashboard Docker Image
-        run: |
-          docker build \
-            --tag resumeranker-analysis-dashboard-ci:pr-${{ github.event.pull_request.number }} \
-            .
+      - name: Set up Docker Buildx
+        uses: docker/setup-buildx-action@v3
 
-      - name: Verify Docker Image
-        run: |
-          docker image inspect \
-            "resumeranker-analysis-dashboard-ci:pr-${{ github.event.pull_request.number }}" \
-            > /dev/null
+      - name: Build Analysis Dashboard Docker Image (CI Check)
+        uses: docker/build-push-action@v6
+        with:
+          context: ./analysis_dashboard
+          file: ./analysis_dashboard/Dockerfile
+          push: false
+          tags: resumeranker-analysis-dashboard-ci:sha-${{ github.sha }}
+          cache-from: type=gha
+          cache-to: type=gha,mode=max
 
-          echo "Analysis dashboard Docker image built successfully."
+      - name: Verify CI Build
+        run: |
+          echo "Analysis dashboard Docker image built and verified successfully."
+

@@ -1,4 +1,6 @@
-resumeranker.kishanthanki.space {
+{$DASHBOARD_DOMAIN:localhost} {
+    encode zstd gzip
+
     header {
         Strict-Transport-Security "max-age=31536000; includeSubDomains"
         X-Content-Type-Options "nosniff"
@@ -7,5 +9,6 @@ resumeranker.kishanthanki.space {
         -Server
     }
 
-    reverse_proxy 127.0.0.1:8501
+    reverse_proxy {$DASHBOARD_UPSTREAM:analysis-dashboard:8501}
 }
+
