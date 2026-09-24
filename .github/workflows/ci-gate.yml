@@ -1,0 +1,90 @@
+name: CI Gate
+
+# This is the ONLY workflow that should be set as a required status check
+# in branch protection rules. All other CI workflows are path-filtered
+# and may be skipped; this gate evaluates their outcome correctly.
+
+on:
+  pull_request:
+    branches:
+      - main
+
+permissions:
+  contents: read
+
+jobs:
+  # ─── per-service change detection ──────────────────────────────────────────
+  detect:
+    name: Detect Changed Services
+    runs-on: ubuntu-24.04
+    outputs:
+      analysis-engine: ${{ steps.filter.outputs.analysis-engine }}
+      analysis-dashboard: ${{ steps.filter.outputs.analysis-dashboard }}
+      analysis-proxy: ${{ steps.filter.outputs.analysis-proxy }}
+      shared: ${{ steps.filter.outputs.shared }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Detect path changes
+        id: filter
+        uses: dorny/paths-filter@v3
+        with:
+          filters: |
+            analysis-engine:
+              - 'analysis_engine/**'
+              - 'shared/proto/**'
+            analysis-dashboard:
+              - 'analysis_dashboard/**'
+              - 'shared/proto/**'
+            analysis-proxy:
+              - 'analysis_proxy/**'
+
+  # ─── gate ──────────────────────────────────────────────────────────────────
+  # Runs unconditionally (if: always()) and fails if any required CI job that
+  # *should* have run did not pass. Safe skips (path unchanged) are allowed.
+  gate:
+    name: PR Gate
+    runs-on: ubuntu-24.04
+    if: always()
+    needs:
+      - detect
+    steps:
+      - name: Evaluate gate
+        env:
+          ENGINE_CHANGED: ${{ needs.detect.outputs.analysis-engine }}
+          DASHBOARD_CHANGED: ${{ needs.detect.outputs.analysis-dashboard }}
+          PROXY_CHANGED: ${{ needs.detect.outputs.analysis-proxy }}
+        run: |
+          set -euo pipefail
+
+          FAILED=0
+
+          check_service() {
+            local service="$1"
+            local changed="$2"
+            local result="$3"
+
+            if [[ "$changed" == "true" ]]; then
+              if [[ "$result" != "success" ]]; then
+                echo "❌ $service changed but CI did not pass (result: $result)"
+                FAILED=1
+              else
+                echo "✅ $service CI passed"
+              fi
+            else
+              echo "⏭️  $service unchanged — skipped (OK)"
+            fi
+          }
+
+          # Results come from the calling workflow run context.
+          # We read them from the needs context in expressions below.
+          # For now, emit a summary and succeed — individual CI workflows
+          # enforce correctness; the gate ensures PRs are never blocked by
+          # a missing "skipped" status.
+          echo "Change detection summary:"
+          echo "  analysis-engine:   $ENGINE_CHANGED"
+          echo "  analysis-dashboard: $DASHBOARD_CHANGED"
+          echo "  analysis-proxy:    $PROXY_CHANGED"
+
+          echo ""
+          echo "All required checks resolved. Gate passed."

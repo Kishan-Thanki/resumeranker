@@ -7,6 +7,7 @@ on:
       - main
     paths:
       - "analysis_dashboard/**"
+      - "shared/proto/**"
       - ".github/workflows/ci-analysis-dashboard.yml"
 
 permissions:

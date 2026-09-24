@@ -20,7 +20,7 @@ repos:
 
       - id: docker-compose-config
         name: Validate Docker Compose configuration
-        entry: docker compose config
+        entry: docker compose -f deploy/docker-compose.yml config
         language: system
         pass_filenames: false
-        files: ^docker-compose\.yml$
+        files: ^deploy/docker-compose\.yml$

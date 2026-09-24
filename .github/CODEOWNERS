@@ -2,12 +2,18 @@
 * @Kishan-Thanki
 
 # Service ownership
-/api/        @Kishan-Thanki
-/analysis/   @Kishan-Thanki
-/web/        @Kishan-Thanki
+/analysis_engine/    @Kishan-Thanki
+/analysis_dashboard/ @Kishan-Thanki
+/analysis_proxy/     @Kishan-Thanki
+
+# Shared contracts
+/shared/proto/       @Kishan-Thanki
+
+# Deploy manifests (production changes require review)
+/deploy/             @Kishan-Thanki
 
 # CI, artifact, and deployment workflows
-/.github/workflows/ @Kishan-Thanki
+/.github/workflows/  @Kishan-Thanki
 
 # Repository governance
-/.github/ @Kishan-Thanki
+/.github/            @Kishan-Thanki

@@ -59,7 +59,6 @@ jobs:
           push: true
           tags: |
             ghcr.io/kishan-thanki/resumeranker-analysis-proxy:${{ inputs.release_tag || github.ref_name }}
-            ghcr.io/kishan-thanki/resumeranker-analysis-proxy:latest
             ghcr.io/kishan-thanki/resumeranker-analysis-proxy:sha-${{ github.sha }}
           cache-from: type=gha
           cache-to: type=gha,mode=max

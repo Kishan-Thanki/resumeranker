@@ -1,0 +1,80 @@
+# ============================================================
+# ResumeRanker — Runtime Orchestration Manifest
+#
+# RULES:
+#   - This file defines WHAT RUNS WHERE, not how to build.
+#   - IMAGE_TAG must always be set to an immutable SHA tag
+#     (e.g. sha-<git-sha>) or a pinned semver tag.
+#   - The mutable ':latest' tag is NEVER acceptable here.
+#   - Env files on the host supply non-secret config only.
+#     Real secrets must be injected via secret manager / env
+#     at runtime, never baked into images or committed to git.
+#
+# Usage:
+#   IMAGE_TAG=sha-<commit-sha> docker compose up -d
+# ============================================================
+
+services:
+  analysis_engine:
+    image: ghcr.io/kishan-thanki/resumeranker-analysis-engine:${IMAGE_TAG:?IMAGE_TAG must be set to an immutable SHA or semver tag}
+    container_name: resumeranker-analysis-engine
+    env_file:
+      - ../analysis_engine/.env.example    # non-secret defaults; override via host env
+    expose:
+      - "50051"
+    networks:
+      - resumeranker-net
+    restart: unless-stopped
+    labels:
+      - "com.centurylinklabs.watchtower.enable=true"
+    healthcheck:
+      test: ["CMD-SHELL", "python -c 'import socket; s = socket.socket(); s.connect((\"localhost\", 50051)); s.close()' || exit 1"]
+      interval: 15s
+      timeout: 5s
+      retries: 3
+      start_period: 10s
+
+  analysis-dashboard:
+    image: ghcr.io/kishan-thanki/resumeranker-analysis-dashboard:${IMAGE_TAG:?IMAGE_TAG must be set to an immutable SHA or semver tag}
+    container_name: resumeranker-analysis-dashboard
+    env_file:
+      - ../analysis_dashboard/.env.example   # non-secret defaults; override via host env
+    ports:
+      - "8501:8501"
+    depends_on:
+      analysis_engine:
+        condition: service_healthy
+    networks:
+      - resumeranker-net
+    restart: unless-stopped
+    labels:
+      - "com.centurylinklabs.watchtower.enable=true"
+    healthcheck:
+      test: ["CMD-SHELL", "python -c 'import urllib.request; urllib.request.urlopen(\"http://localhost:8501/_stcore/health\")' || exit 1"]
+      interval: 15s
+      timeout: 5s
+      retries: 3
+      start_period: 15s
+
+  analysis_proxy:
+    image: ghcr.io/kishan-thanki/resumeranker-analysis-proxy:${IMAGE_TAG:?IMAGE_TAG must be set to an immutable SHA or semver tag}
+    container_name: resumeranker-analysis-proxy
+    environment:
+      - DASHBOARD_DOMAIN=${DASHBOARD_DOMAIN:-localhost}
+      - DASHBOARD_UPSTREAM=analysis-dashboard:8501
+    ports:
+      - "80:80"
+      - "443:443"
+    depends_on:
+      analysis-dashboard:
+        condition: service_healthy
+    networks:
+      - resumeranker-net
+    restart: unless-stopped
+    labels:
+      - "com.centurylinklabs.watchtower.enable=true"
+
+networks:
+  resumeranker-net:
+    name: resumeranker-net
+    driver: bridge

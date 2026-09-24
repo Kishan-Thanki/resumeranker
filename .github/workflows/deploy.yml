@@ -1,83 +1,94 @@
 name: Deploy ResumeRanker
 
+# Triggered automatically when deploy manifests change on main,
+# or manually via workflow_dispatch.
+#
+# Deployment model: pull-based (Watchtower).
+# The server's Watchtower agent polls GHCR and pulls the new image
+# automatically when the SHA tag is updated. CI's job is only to:
+#   1. Build and push the new images (done by build-* workflows).
+#   2. Verify the deploy manifest reflects the new SHA.
+#
+# SSH into production to restart services is PROHIBITED (Rule 5.2).
+# Use break-glass procedure (docs/adr/break-glass.md) if needed.
+
 on:
   workflow_dispatch:
   push:
     branches:
       - main
+    paths:
+      - 'deploy/**'
+      - '.github/workflows/deploy.yml'
 
 permissions:
   contents: read
-  packages: write
+  packages: read
 
 jobs:
-  build-and-deploy:
+  # ─── Validate manifests before anything touches the server ─────────────────
+  validate-manifests:
+    name: Validate Deploy Manifests
     runs-on: ubuntu-24.04
-
     steps:
-      - name: Checkout Code
-        uses: actions/checkout@v7
+      - uses: actions/checkout@v4
 
-      - name: Log in to GitHub Container Registry
-        uses: docker/login-action@v3
-        with:
-          registry: ghcr.io
-          username: ${{ github.actor }}
-          password: ${{ secrets.GITHUB_TOKEN }}
+      - name: Confirm compose manifest is present
+        run: |
+          test -f deploy/docker-compose.yml
+          echo "Manifest found."
 
-      - name: Set up Docker Buildx
-        uses: docker/setup-buildx-action@v3
+      - name: Validate compose manifest
+        run: |
+          docker compose -f deploy/docker-compose.yml config --quiet
+          echo "Compose manifest is valid."
 
-      - name: Build & Push Analysis Engine Image
-        uses: docker/build-push-action@v6
-        with:
-          context: ./analysis_engine
-          file: ./analysis_engine/Dockerfile
-          push: true
-          tags: |
-            ghcr.io/kishan-thanki/resumeranker-analysis-engine:sha-${{ github.sha }}
-            ghcr.io/kishan-thanki/resumeranker-analysis-engine:latest
-          cache-from: type=gha
-          cache-to: type=gha,mode=max
+      - name: Assert no mutable 'latest' tag in manifest
+        run: |
+          if grep -n 'image:.*:latest' deploy/docker-compose.yml; then
+            echo "ERROR: Mutable ':latest' tag found in deploy manifest. Use SHA tags only."
+            exit 1
+          fi
+          echo "No mutable tags found."
 
+  # ─── Notify pull-based controller ──────────────────────────────────────────
+  # Watchtower is running on the host with --label-enable and monitors GHCR.
+  # When CI pushes a new SHA-tagged image, Watchtower detects the label change
+  # and replaces the container. No SSH needed.
+  #
+  # If Watchtower's HTTP API is enabled (WATCHTOWER_HTTP_API_TOKEN set),
+  # we can trigger an immediate refresh instead of waiting for the poll interval.
+  notify-watchtower:
+    name: Trigger Watchtower Pull
+    needs: validate-manifests
+    runs-on: ubuntu-24.04
+    steps:
+      - name: Trigger Watchtower refresh (optional)
+        if: ${{ secrets.WATCHTOWER_HOST != '' && secrets.WATCHTOWER_TOKEN != '' }}
+        run: |
+          curl -s -o /dev/null -w "%{http_code}" \
+            -H "Authorization: Bearer ${{ secrets.WATCHTOWER_TOKEN }}" \
+            "${{ secrets.WATCHTOWER_HOST }}/v1/update" | \
+          grep -q "^200$" && echo "Watchtower refresh triggered." || echo "Watchtower returned non-200 (may still pull on next poll)."
 
-      - name: Build & Push Analysis Dashboard Image
-        uses: docker/build-push-action@v6
-        with:
-          context: ./analysis_dashboard
-          file: ./analysis_dashboard/Dockerfile
-          push: true
-          tags: |
-            ghcr.io/kishan-thanki/resumeranker-analysis-dashboard:sha-${{ github.sha }}
-            ghcr.io/kishan-thanki/resumeranker-analysis-dashboard:latest
-          cache-from: type=gha
-          cache-to: type=gha,mode=max
+      - name: Deployment summary
+        run: |
+          echo "Deployment initiated."
+          echo "Image tag: sha-${{ github.sha }}"
+          echo "Watchtower will pull the new image on next poll cycle (default: 5 min)."
+          echo "Monitor container health at your observability endpoint."
 
-      - name: Build & Push Analysis Proxy Image
-        uses: docker/build-push-action@v6
-        with:
-          context: ./analysis_proxy
-          file: ./analysis_proxy/Dockerfile
-          push: true
-          tags: |
-            ghcr.io/kishan-thanki/resumeranker-analysis-proxy:sha-${{ github.sha }}
-            ghcr.io/kishan-thanki/resumeranker-analysis-proxy:latest
-          cache-from: type=gha
-          cache-to: type=gha,mode=max
-
-
-      - name: Deploy to Remote Server via SSH
-        if: ${{ secrets.SSH_HOST != '' && secrets.SSH_KEY != '' }}
-        uses: appleboy/ssh-action@v1.2.0
-        with:
-          host: ${{ secrets.SSH_HOST }}
-          username: ${{ secrets.SSH_USER || 'deployer' }}
-          key: ${{ secrets.SSH_KEY }}
-          port: ${{ secrets.SSH_PORT || 22 }}
-          script: |
-            set -e
-            cd /home/${{ secrets.SSH_USER || 'deployer' }}/resumeranker || cd /opt/resumeranker
-            git pull origin main
-            export IMAGE_TAG=sha-${{ github.sha }}
-            docker compose pull
-            docker compose up -d --remove-orphans
+  # ─── Gate ──────────────────────────────────────────────────────────────────
+  gate:
+    name: Deploy Gate
+    needs: [validate-manifests, notify-watchtower]
+    if: always()
+    runs-on: ubuntu-24.04
+    steps:
+      - name: Check deploy outcome
+        run: |
+          if [[ "${{ needs.validate-manifests.result }}" != "success" ]]; then
+            echo "Manifest validation failed."
+            exit 1
+          fi
+          echo "Deploy pipeline succeeded."
