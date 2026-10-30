@@ -3,7 +3,7 @@
 import grpc
 import warnings
 
-from analysis_dashboard.pb import analysis_pb2 as analysis__pb2
+from dashboard.pb import analysis_pb2 as analysis__pb2
 
 GRPC_GENERATED_VERSION = '1.83.0'
 GRPC_VERSION = grpc.__version__

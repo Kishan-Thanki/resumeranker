@@ -19,7 +19,7 @@ from collections import deque
 
 import streamlit as st
 
-from analysis_dashboard.config import parse_bool_env, parse_float_env, parse_int_env
+from dashboard.config import parse_bool_env, parse_float_env, parse_int_env
 
 MAX_REQUESTS_PER_WINDOW = parse_int_env("RATE_LIMIT_MAX_REQUESTS", 5)
 WINDOW_SECONDS = parse_float_env("RATE_LIMIT_WINDOW_SECONDS", 600.0)

@@ -2,7 +2,7 @@ from __future__ import annotations
 
 from typing import Any, Self
 
-from analysis_dashboard import legal
+from dashboard import legal
 
 
 class FakeLegalStreamlit:

@@ -2,24 +2,24 @@ from __future__ import annotations
 
 import streamlit as st
 
-from analysis_dashboard.config import load_default_connection
-from analysis_dashboard.grpc_client import call_analysis_service
-from analysis_dashboard.legal import render_terms_footer, render_terms_gate
-from analysis_dashboard.parsing import (
+from dashboard.config import load_default_connection
+from dashboard.grpc_client import call_analysis_service
+from dashboard.legal import render_terms_footer, render_terms_gate
+from dashboard.parsing import (
     format_analysis_error,
     parse_analysis_result,
     safe_str,
     validate_pdf_upload,
 )
-from analysis_dashboard.ratelimit import check_rate_limit
-from analysis_dashboard.rendering import (
+from dashboard.ratelimit import check_rate_limit
+from dashboard.rendering import (
     apply_app_styles,
     render_empty_state,
     render_overview,
     render_section,
     render_sidebar,
 )
-from analysis_dashboard.state import reset_analysis_state
+from dashboard.state import reset_analysis_state
 
 DEFAULT_CONNECTION = load_default_connection()
 

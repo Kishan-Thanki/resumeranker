@@ -5,8 +5,8 @@ from types import SimpleNamespace
 import grpc
 import pytest
 
-from analysis_dashboard import grpc_client
-from analysis_dashboard.config import ConnectionConfig
+from dashboard import grpc_client
+from dashboard.config import ConnectionConfig
 
 from .conftest import FakeUploadedFile
 

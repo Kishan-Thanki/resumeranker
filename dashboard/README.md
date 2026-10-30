@@ -9,12 +9,12 @@ This package is intentionally self-sufficient:
 - it does not depend on the older `web/` frontend or HTTP dashboard
 
 The project uses a standard `src/` layout, with the real importable package
-under `src/analysis_dashboard/`.
+under `src/dashboard/`.
 
 ## Architecture
 
 ```text
-src/analysis_dashboard/
+src/dashboard/
 ├── app.py         # Streamlit entrypoint
 ├── main.py        # Page orchestration
 ├── config.py      # Runtime configuration and constants
@@ -35,7 +35,7 @@ src/analysis_dashboard/
 
 ## Configuration
 
-The UI reads environment variables from `analysis_dashboard/.env` when present.
+The UI reads environment variables from `dashboard/.env` when present.
 
 Required runtime settings:
 
@@ -50,9 +50,9 @@ Optional settings:
 ## Run
 
 ```bash
-cd analysis_dashboard
+cd dashboard
 python -m pip install --no-build-isolation -e .
-streamlit run src/analysis_dashboard/app.py
+streamlit run src/dashboard/app.py
 ```
 
 Make sure the analysis service is already running and reachable on the configured host and port.

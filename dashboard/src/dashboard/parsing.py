@@ -5,7 +5,7 @@ from typing import Any, cast
 
 from streamlit.runtime.uploaded_file_manager import UploadedFile
 
-from analysis_dashboard.config import (
+from dashboard.config import (
     MAX_FILE_SIZE_BYTES,
     VALID_MATCH_STRENGTHS,
 )

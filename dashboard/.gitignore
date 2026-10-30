@@ -1,4 +1,4 @@
-# Environment
+# Environment and secrets
 .env
 .env.*
 !.env.example
@@ -13,12 +13,18 @@ __pycache__/
 venv/
 env/
 
-# Testing
+# uv
+.uv/
+
+# Testing and coverage
 .pytest_cache/
 .coverage
+.coverage.*
+coverage.xml
 htmlcov/
 
-# Type checking
+# Linters and type checking
+.ruff_cache/
 .mypy_cache/
 .pyright/
 
@@ -29,13 +35,13 @@ htmlcov/
 .vscode/
 .idea/
 
-# OS
+# Operating system
 .DS_Store
 
-# Build artifacts
+# Build and package artifacts
 build/
 dist/
 *.egg-info/
 
-# Generated/runtime artifacts
+# Logs
 *.log

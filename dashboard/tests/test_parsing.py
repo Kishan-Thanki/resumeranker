@@ -3,9 +3,9 @@ from __future__ import annotations
 import json
 
 import pytest
-from analysis_dashboard.config import MAX_FILE_SIZE_BYTES
+from dashboard.config import MAX_FILE_SIZE_BYTES
 
-from analysis_dashboard import parsing
+from dashboard import parsing
 
 from .conftest import FakeUploadedFile
 

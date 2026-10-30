@@ -2,9 +2,9 @@ from __future__ import annotations
 
 from typing import Any
 
-from analysis_dashboard.config import ConnectionConfig
+from dashboard.config import ConnectionConfig
 
-from analysis_dashboard import rendering
+from dashboard import rendering
 
 
 class _Context:

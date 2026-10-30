@@ -1,6 +1,6 @@
 from __future__ import annotations
 
-from analysis_dashboard import state
+from dashboard import state
 
 
 def test_reset_analysis_state_clears_all_session_values(monkeypatch) -> None:

@@ -1,6 +1,6 @@
 from __future__ import annotations
 
-from analysis_dashboard import config
+from dashboard import config
 
 
 def test_load_default_connection_uses_defaults(monkeypatch) -> None:

@@ -3,10 +3,10 @@ from __future__ import annotations
 from types import SimpleNamespace
 from typing import Any, Self
 
-from analysis_dashboard.config import ConnectionConfig
-from analysis_dashboard.ratelimit import check_rate_limit
+from dashboard.config import ConnectionConfig
+from dashboard.ratelimit import check_rate_limit
 
-from analysis_dashboard import main
+from dashboard import main
 
 
 class _Context:
@@ -168,7 +168,7 @@ def test_run_app_stores_success_metadata(monkeypatch) -> None:
 
 
 def test_check_rate_limit_enforces_daily_quota(monkeypatch) -> None:
-    import analysis_dashboard.ratelimit as ratelimit
+    import dashboard.ratelimit as ratelimit
 
     monkeypatch.setattr(ratelimit, "_hits", {})
     monkeypatch.setattr(ratelimit, "_daily_hits", {})
@@ -203,7 +203,7 @@ def test_check_rate_limit_enforces_daily_quota(monkeypatch) -> None:
 
 
 def test_should_require_human_check_only_when_enabled_and_suspicious(monkeypatch) -> None:
-    import analysis_dashboard.ratelimit as ratelimit
+    import dashboard.ratelimit as ratelimit
 
     monkeypatch.setattr(ratelimit, "_blocked_attempts", {})
     monkeypatch.setattr(

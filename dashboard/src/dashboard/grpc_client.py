@@ -6,8 +6,8 @@ import uuid
 import grpc
 from streamlit.runtime.uploaded_file_manager import UploadedFile
 
-from analysis_dashboard.pb import analysis_pb2, analysis_pb2_grpc
-from analysis_dashboard.config import ConnectionConfig
+from dashboard.pb import analysis_pb2, analysis_pb2_grpc
+from dashboard.config import ConnectionConfig
 
 
 def call_analysis_service(

@@ -6,8 +6,8 @@ from typing import Any
 import streamlit as st
 from streamlit.runtime.uploaded_file_manager import UploadedFile
 
-from analysis_dashboard.config import MATCH_LABELS, SECTION_ORDER, ConnectionConfig
-from analysis_dashboard.parsing import (
+from dashboard.config import MATCH_LABELS, SECTION_ORDER, ConnectionConfig
+from dashboard.parsing import (
     build_requirement_metrics,
     clamp_int,
     coerce_string_list,
@@ -15,7 +15,7 @@ from analysis_dashboard.parsing import (
     normalize_strength,
     safe_str,
 )
-from analysis_dashboard.styles import APP_STYLES
+from dashboard.styles import APP_STYLES
 
 
 def apply_app_styles() -> None:
