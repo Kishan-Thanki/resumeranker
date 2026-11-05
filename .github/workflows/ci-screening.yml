@@ -1,25 +1,34 @@
-name: CI Analysis Engine Service
+name: CI Screening Service
 
 on:
   workflow_dispatch:
+
+  push:
+    branches:
+      - main
+    paths:
+      - "screening/**"
+      - "shared/proto/**"
+      - ".github/workflows/ci-screening.yml"
+
   pull_request:
     branches:
       - main
     paths:
-      - "analysis_engine/**"
+      - "screening/**"
       - "shared/proto/**"
-      - ".github/workflows/ci-analysis-engine.yml"
+      - ".github/workflows/ci-screening.yml"
 
 permissions:
   contents: read
 
 jobs:
-  test-analysis-engine:
+  test-screening:
     runs-on: ubuntu-24.04
 
     defaults:
       run:
-        working-directory: analysis_engine
+        working-directory: screening
 
     steps:
       - name: Checkout Code
@@ -34,31 +43,23 @@ jobs:
         uses: astral-sh/setup-uv@v6
         with:
           enable-cache: true
-          cache-dependency-glob: "analysis_engine/uv.lock"
+          cache-dependency-glob: "screening/uv.lock"
 
       - name: Install Project Dependencies
-        run: |
-          uv sync --frozen
+        run: uv sync --locked
 
       - name: Run Test Suite
-        run: |
-          uv run pytest -v -m "not e2e"
+        run: uv run python -m pytest -v -m "not e2e"
 
       - name: Set up Docker Buildx
         uses: docker/setup-buildx-action@v3
 
-      - name: Build Analysis Engine Docker Image (CI Check)
+      - name: Build Screening Docker Image (CI Check)
         uses: docker/build-push-action@v6
         with:
-          context: ./analysis_engine
-          file: ./analysis_engine/Dockerfile
+          context: ./screening
+          file: ./screening/Dockerfile
           push: false
-          tags: resumeranker-analysis-engine-ci:sha-${{ github.sha }}
+          tags: screening-ci:sha-${{ github.sha }}
           cache-from: type=gha
           cache-to: type=gha,mode=max
-
-      - name: Verify CI Build
-        run: |
-          echo "Analysis engine Docker image built and verified successfully."
-
-
