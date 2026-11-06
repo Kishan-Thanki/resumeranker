@@ -1,23 +1,18 @@
 version: v2
 
 plugins:
-  # Python Protobuf message classes
   - remote: buf.build/protocolbuffers/python:v36.2
     out: ../screening/src
 
-  # Python gRPC client and server
   - remote: buf.build/grpc/python:v1.85.1
     out: ../screening/src
 
-  # Python Protobuf type stubs
   - remote: buf.build/community/nipunn1313-mypy:v5.1.0
     out: ../screening/src
 
-  # Python gRPC type stubs
   - remote: buf.build/community/nipunn1313-mypy-grpc:v5.1.0
     out: ../screening/src
 
-  # Generate the same files for Dashboard
   - remote: buf.build/protocolbuffers/python:v36.2
     out: ../dashboard/src
 

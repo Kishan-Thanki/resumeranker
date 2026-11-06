@@ -48,6 +48,27 @@ jobs:
       - name: Install Project Dependencies
         run: uv sync --locked
 
+      - name: Check Code Quality
+        run: uv run ruff check src/screening/ tests/
+
+      - name: Check Types
+        run: uv run pyright
+
+      - name: Verify Shared Protobuf Imports
+        env:
+          PYTHONPATH: src
+        run: |
+          uv run python - <<'PY'
+          from resumeranker.analysis.v1 import analysis_pb2
+          from resumeranker.analysis.v1 import analysis_pb2_grpc
+
+          assert "AnalysisEngineService" in (
+              analysis_pb2.DESCRIPTOR.services_by_name
+          )
+
+          print("Screening Protobuf imports: OK")
+          PY
+
       - name: Run Test Suite
         run: uv run python -m pytest -v -m "not e2e"
 
