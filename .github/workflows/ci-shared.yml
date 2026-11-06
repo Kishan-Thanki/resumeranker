@@ -1,0 +1,71 @@
+name: CI Shared Protobuf
+
+on:
+  workflow_dispatch:
+
+  push:
+    branches:
+      - main
+    paths:
+      - "shared/**"
+      - "screening/src/resumeranker/**"
+      - "dashboard/src/resumeranker/**"
+      - ".github/workflows/ci-shared.yml"
+
+  pull_request:
+    branches:
+      - main
+    paths:
+      - "shared/**"
+      - "screening/src/resumeranker/**"
+      - "dashboard/src/resumeranker/**"
+      - ".github/workflows/ci-shared.yml"
+
+permissions:
+  contents: read
+
+jobs:
+  validate-protobuf:
+    runs-on: ubuntu-24.04
+
+    defaults:
+      run:
+        working-directory: shared
+
+    steps:
+      - name: Checkout Code
+        uses: actions/checkout@v7
+
+      - name: Set up Buf
+        uses: bufbuild/buf-action@v1
+        with:
+          version: "1.75.0"
+          setup_only: true
+
+      - name: Check Formatting, Linting and Compilation
+        run: make check
+
+      - name: Generate Python Protobuf Code
+        run: make generate
+
+      - name: Verify Generated Code Is Up To Date
+        run: |
+          set -euo pipefail
+
+          changes="$(
+            git -C "$GITHUB_WORKSPACE" status \
+              --porcelain \
+              --untracked-files=all \
+              -- screening/src/resumeranker dashboard/src/resumeranker
+          )"
+
+          if [[ -n "$changes" ]]; then
+            echo "ERROR: Generated Protobuf code is out of date."
+            echo
+            echo "$changes"
+            echo
+            echo "Run 'make -C shared generate' and commit the generated files."
+            exit 1
+          fi
+
+          echo "Generated Protobuf code is up to date."
