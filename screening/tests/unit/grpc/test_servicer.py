@@ -16,9 +16,9 @@ import grpc
 import pytest
 
 from resumeranker.analysis.v1 import analysis_pb2
-from screening.core.logger import request_id_var
 from screening.grpc import servicer as servicer_module
 from screening.grpc.servicer import AnalysisEngineServicer
+from screening.observability.request_context import request_id_var
 
 _UNSET = object()
 

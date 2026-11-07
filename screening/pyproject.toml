@@ -62,6 +62,17 @@ extraPaths = [
 pythonVersion = "3.12"
 typeCheckingMode = "standard"
 
+[tool.mypy]
+python_version = "3.12"
+mypy_path = "src"
+files = [
+    "src/screening",
+    "tests",
+]
+check_untyped_defs = true
+show_error_codes = true
+warn_unused_configs = true
+
 [tool.pytest.ini_options]
 asyncio_mode = "auto"
 testpaths = ["tests"]
@@ -73,6 +84,7 @@ markers = [
 
 [dependency-groups]
 dev = [
+    "mypy",
     "pytest>=9.1.1",
     "pytest-asyncio>=1.4.0",
     "pytest-cov>=7.1.0",
