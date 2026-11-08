@@ -32,52 +32,38 @@ message AnalyzeResponse {
 
 message AnalysisReport {
   string summary = 1;
-
   optional uint32 overall_score = 2;
-
   repeated AnalysisSection sections = 3;
+  repeated string matched_skills = 4;
+  repeated string missing_critical_skills = 5;
 }
 
 message AnalysisSection {
   string id = 1;
-
   string label = 2;
-
   optional uint32 score = 3;
-
   string description = 4;
-
   repeated AnalysisItem items = 5;
 }
 
 message AnalysisItem {
   string id = 1;
-
   string type = 2;
-
   string title = 3;
-
   string description = 4;
-
   google.protobuf.Struct data = 5;
-
   repeated EvidenceItem evidence = 6;
 }
 
 message EvidenceItem {
   string document_id = 1;
-
   string text = 2;
-
   optional string location = 3;
 }
 
 message AnalysisError {
   string code = 1;
-
   string message = 2;
-
   bool retryable = 3;
-
   optional uint32 retry_after_seconds = 4;
 }
