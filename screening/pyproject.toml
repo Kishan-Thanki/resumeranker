@@ -41,30 +41,10 @@ extend-exclude = [
 ]
 force-exclude = true
 
-[tool.pyright]
-include = [
-    "src/screening",
-    "tests",
-]
-exclude = [
-    "src/resumeranker/**",
-    "**/__pycache__",
-    "**/.venv",
-    "**/dist",
-    "**/build",
-]
-ignore = [
-    "src/resumeranker/**",
-]
-extraPaths = [
-    "src",
-]
-pythonVersion = "3.12"
-typeCheckingMode = "standard"
-
 [tool.mypy]
 python_version = "3.12"
 mypy_path = "src"
+explicit_package_bases = true
 files = [
     "src/screening",
     "tests",
@@ -72,6 +52,10 @@ files = [
 check_untyped_defs = true
 show_error_codes = true
 warn_unused_configs = true
+
+[[tool.mypy.overrides]]
+module = "pypdfium2"
+ignore_missing_imports = true
 
 [tool.pytest.ini_options]
 asyncio_mode = "auto"
@@ -90,4 +74,7 @@ dev = [
     "pytest-cov>=7.1.0",
     "python-dotenv>=1.0.0",
     "ruff",
+    "types-grpcio>=1.85.0.20261028",
+    "types-grpcio-health-checking>=1.85.0.20261029",
+    "types-protobuf>=7.35.1.20260906",
 ]

@@ -23,6 +23,8 @@ venv.bak/
 # ==========================================
 # Environment Variables & Secrets
 # ==========================================
+.env
+.env.*
 *.env
 !.env.example
 
