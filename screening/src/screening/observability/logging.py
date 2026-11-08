@@ -8,7 +8,8 @@ from datetime import UTC, datetime
 
 from screening.observability.request_context import request_id_var
 
-_SERVICE_NAME = "screening"
+_APPLICATION_LOGGER_NAME = "screening"
+_DEFAULT_SERVICE_NAME = "screening"
 
 _LOG_LEVELS: dict[str, int] = {
     "DEBUG": logging.DEBUG,
@@ -18,41 +19,56 @@ _LOG_LEVELS: dict[str, int] = {
     "CRITICAL": logging.CRITICAL,
 }
 
-_RESERVED_LOG_RECORD_FIELDS = frozenset(
-    logging.makeLogRecord({}).__dict__
-)
+_RESERVED_LOG_RECORD_FIELDS = frozenset(logging.makeLogRecord({}).__dict__)
 
 
-def _json_default(value: object) -> str:
-    return f"<{type(value).__name__}>"
+def _get_service_name() -> str:
+    """Read the configured service name."""
+
+    return (
+        os.getenv("SERVICE_NAME", _DEFAULT_SERVICE_NAME).strip()
+        or _DEFAULT_SERVICE_NAME
+    )
 
 
 def _get_log_level() -> int:
+    """Read and validate the configured logging level."""
+
     level_name = os.getenv("LOG_LEVEL", "INFO").strip().upper() or "INFO"
 
     if level_name not in _LOG_LEVELS:
         allowed_levels = ", ".join(_LOG_LEVELS)
         raise ValueError(
-            f"Invalid LOG_LEVEL '{level_name}'. "
-            f"Expected one of: {allowed_levels}."
+            f"Invalid LOG_LEVEL '{level_name}'. Expected one of: {allowed_levels}."
         )
 
     return _LOG_LEVELS[level_name]
 
 
+def _json_default(value: object) -> str:
+    """Provide a safe fallback for values that JSON cannot serialize."""
+
+    return f"<{type(value).__name__}>"
+
+
 class JSONFormatter(logging.Formatter):
     """Format log records as structured JSON."""
 
+    def __init__(self) -> None:
+        super().__init__()
+        self._service_name = _get_service_name()
+
     def format(self, record: logging.LogRecord) -> str:
         log_obj: dict[str, object] = {
-            "timestamp": datetime.fromtimestamp(
-                record.created,
-                tz=UTC,
-            ).isoformat().replace("+00:00", "Z"),
+            "timestamp": (
+                datetime.fromtimestamp(record.created, tz=UTC)
+                .isoformat()
+                .replace("+00:00", "Z")
+            ),
             "level": record.levelname,
             "message": record.getMessage(),
             "logger": record.name,
-            "service": _SERVICE_NAME,
+            "service": self._service_name,
         }
 
         request_id = request_id_var.get()
@@ -93,7 +109,7 @@ def setup_logging() -> None:
 
     log_level = _get_log_level()
 
-    application_logger = logging.getLogger(_SERVICE_NAME)
+    application_logger = logging.getLogger(_APPLICATION_LOGGER_NAME)
 
     application_logger.setLevel(log_level)
     application_logger.propagate = False

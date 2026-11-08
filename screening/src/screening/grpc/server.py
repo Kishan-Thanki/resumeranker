@@ -1,15 +1,20 @@
 from __future__ import annotations
 
 import asyncio
+import logging
 import signal
 
 from grpc_health.v1 import health, health_pb2, health_pb2_grpc
 
 import grpc
 from resumeranker.analysis.v1 import analysis_pb2, analysis_pb2_grpc
-from screening.core.logger import logger
-from screening.grpc.config import load
+from screening.grpc.config import load as load_grpc_config
 from screening.grpc.servicer import AnalysisEngineServicer
+from screening.llm.client import LiteLLMClient
+from screening.llm.config import load as load_llm_config
+from screening.workflow import ScreeningWorkflow
+
+logger = logging.getLogger(__name__)
 
 _ANALYSIS_SERVICE_NAME = analysis_pb2.DESCRIPTOR.services_by_name[
     "AnalysisEngineService"
@@ -17,25 +22,28 @@ _ANALYSIS_SERVICE_NAME = analysis_pb2.DESCRIPTOR.services_by_name[
 
 
 async def serve() -> None:
-    """Configure, start and manage the gRPC server."""
+    grpc_config = load_grpc_config()
+    llm_config = load_llm_config()
 
-    config = load()
+    llm_client = LiteLLMClient(llm_config)
+    workflow = ScreeningWorkflow(llm_client)
+    servicer = AnalysisEngineServicer(workflow)
 
     server = grpc.aio.server(
         options=(
             (
                 "grpc.max_receive_message_length",
-                config.max_receive_message_bytes,
+                grpc_config.max_receive_message_bytes,
             ),
             (
                 "grpc.max_send_message_length",
-                config.max_send_message_bytes,
+                grpc_config.max_send_message_bytes,
             ),
         ),
     )
 
     analysis_pb2_grpc.add_AnalysisEngineServiceServicer_to_server(
-        AnalysisEngineServicer(),
+        servicer,
         server,
     )
 
@@ -55,10 +63,10 @@ async def serve() -> None:
         health_pb2.HealthCheckResponse.NOT_SERVING,
     )
 
-    bound_port = server.add_insecure_port(f"[::]:{config.port}")
+    bound_port = server.add_insecure_port(f"[::]:{grpc_config.port}")
 
     if bound_port == 0:
-        raise RuntimeError(f"Failed to bind gRPC server to port {config.port}.")
+        raise RuntimeError(f"Failed to bind gRPC server to port {grpc_config.port}.")
 
     stop_event = asyncio.Event()
     loop = asyncio.get_running_loop()
@@ -103,7 +111,7 @@ async def serve() -> None:
                     await health_servicer.enter_graceful_shutdown()
                 finally:
                     await server.stop(
-                        grace=config.shutdown_grace_seconds,
+                        grace=grpc_config.shutdown_grace_seconds,
                     )
 
                 logger.info("gRPC server stopped")

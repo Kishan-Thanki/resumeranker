@@ -158,7 +158,7 @@ def test_setup_logging_rejects_invalid_level(
     assert not screening_logger.handlers
 
 
-def test_setup_logging_ignores_legacy_environment_variables(
+def test_setup_logging_respects_service_name_and_ignores_debug_variable(
     monkeypatch,
     screening_logger,
     capsys,
@@ -175,7 +175,7 @@ def test_setup_logging_ignores_legacy_environment_variables(
 
     output = get_json_output(capsys)
 
-    assert output["service"] == "screening"
+    assert output["service"] == "another-service"
     assert output["level"] == "INFO"
 
 

@@ -1,17 +1,11 @@
-# =============================================================================
-# AI-ASSISTED TEST FILE
-# Generated with AI coding assistance.
-# Do not modify directly. Update the corresponding test-generation instructions
-# and regenerate this file when changes are required.
-# =============================================================================
-
 from __future__ import annotations
 
 import asyncio
 import signal
 from collections.abc import Callable
+from dataclasses import dataclass
 from types import SimpleNamespace
-from unittest.mock import Mock
+from unittest.mock import Mock, call
 
 import pytest
 from grpc_health.v1 import health_pb2
@@ -116,20 +110,55 @@ class FakeHealthServicer:
             raise self.shutdown_error
 
 
+@dataclass(slots=True)
+class ServerFakes:
+    loop: FakeSignalLoop
+    grpc_config_loader: Mock
+    llm_config_loader: Mock
+    llm_client_factory: Mock
+    workflow_factory: Mock
+    server_factory: Mock
+    health_factory: Mock
+    register_analysis: Mock
+    register_health: Mock
+    construction: Mock
+    grpc_config: GrpcServerConfig
+    llm_config: object
+    llm_client: object
+    workflow: object
+
+
 def install_server_fakes(
-    monkeypatch,
+    monkeypatch: pytest.MonkeyPatch,
     fake_server: FakeServer,
     fake_health: FakeHealthServicer,
     *,
     config: GrpcServerConfig | None = None,
-):
+) -> ServerFakes:
     fake_loop = FakeSignalLoop()
+
+    grpc_config = config or GrpcServerConfig()
+    llm_config = object()
+    llm_client = object()
+    workflow = object()
+
+    grpc_config_loader = Mock(return_value=grpc_config)
+    llm_config_loader = Mock(return_value=llm_config)
+    llm_client_factory = Mock(return_value=llm_client)
+    workflow_factory = Mock(return_value=workflow)
 
     server_factory = Mock(return_value=fake_server)
     health_factory = Mock(return_value=fake_health)
 
     register_analysis = Mock()
     register_health = Mock()
+
+    construction = Mock()
+    construction.attach_mock(grpc_config_loader, "load_grpc_config")
+    construction.attach_mock(llm_config_loader, "load_llm_config")
+    construction.attach_mock(llm_client_factory, "LiteLLMClient")
+    construction.attach_mock(workflow_factory, "ScreeningWorkflow")
+    construction.attach_mock(server_factory, "grpc_server")
 
     running_loop = asyncio.get_running_loop()
 
@@ -146,14 +175,30 @@ def install_server_fakes(
 
     monkeypatch.setattr(
         server_module,
-        "load",
-        lambda: config if config is not None else GrpcServerConfig(),
+        "load_grpc_config",
+        grpc_config_loader,
+    )
+    monkeypatch.setattr(
+        server_module,
+        "load_llm_config",
+        llm_config_loader,
+    )
+    monkeypatch.setattr(
+        server_module,
+        "LiteLLMClient",
+        llm_client_factory,
+    )
+    monkeypatch.setattr(
+        server_module,
+        "ScreeningWorkflow",
+        workflow_factory,
     )
     monkeypatch.setattr(
         server_module.grpc.aio,
         "server",
         server_factory,
     )
+
     fake_health_module = SimpleNamespace(
         aio=SimpleNamespace(
             HealthServicer=health_factory,
@@ -176,17 +221,28 @@ def install_server_fakes(
         register_health,
     )
 
-    return (
-        fake_loop,
-        server_factory,
-        health_factory,
-        register_analysis,
-        register_health,
+    return ServerFakes(
+        loop=fake_loop,
+        grpc_config_loader=grpc_config_loader,
+        llm_config_loader=llm_config_loader,
+        llm_client_factory=llm_client_factory,
+        workflow_factory=workflow_factory,
+        server_factory=server_factory,
+        health_factory=health_factory,
+        register_analysis=register_analysis,
+        register_health=register_health,
+        construction=construction,
+        grpc_config=grpc_config,
+        llm_config=llm_config,
+        llm_client=llm_client,
+        workflow=workflow,
     )
 
 
 @pytest.mark.asyncio
-async def test_serve_starts_and_stops_server(monkeypatch) -> None:
+async def test_serve_loads_dependencies_and_starts_server(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
     config = GrpcServerConfig(
         port=50052,
         shutdown_grace_seconds=15.0,
@@ -195,20 +251,14 @@ async def test_serve_starts_and_stops_server(monkeypatch) -> None:
     fake_server = FakeServer(bound_port=50052)
     fake_health = FakeHealthServicer()
 
-    (
-        fake_loop,
-        server_factory,
-        health_factory,
-        register_analysis,
-        register_health,
-    ) = install_server_fakes(
+    fakes = install_server_fakes(
         monkeypatch,
         fake_server,
         fake_health,
         config=config,
     )
 
-    fake_server.on_start = lambda: fake_loop.handlers[signal.SIGTERM]()
+    fake_server.on_start = lambda: fakes.loop.handlers[signal.SIGTERM]()
 
     await server_module.serve()
 
@@ -223,11 +273,31 @@ async def test_serve_starts_and_stops_server(monkeypatch) -> None:
         ),
     )
 
-    server_factory.assert_called_once_with(
+    fakes.grpc_config_loader.assert_called_once_with()
+    fakes.llm_config_loader.assert_called_once_with()
+
+    fakes.llm_client_factory.assert_called_once_with(
+        fakes.llm_config,
+    )
+    fakes.workflow_factory.assert_called_once_with(
+        fakes.llm_client,
+    )
+
+    fakes.server_factory.assert_called_once_with(
         options=expected_options,
     )
 
-    health_factory.assert_called_once_with()
+    fakes.construction.assert_has_calls(
+        [
+            call.load_grpc_config(),
+            call.load_llm_config(),
+            call.LiteLLMClient(fakes.llm_config),
+            call.ScreeningWorkflow(fakes.llm_client),
+            call.grpc_server(options=expected_options),
+        ],
+    )
+
+    fakes.health_factory.assert_called_once_with()
 
     assert fake_server.address == "[::]:50052"
     assert fake_server.started is True
@@ -235,14 +305,15 @@ async def test_serve_starts_and_stops_server(monkeypatch) -> None:
     assert fake_server.start_calls == 1
     assert fake_server.stop_calls == [15.0]
 
-    assert register_analysis.call_count == 1
+    fakes.register_analysis.assert_called_once()
 
-    registered_servicer, registered_server = register_analysis.call_args.args
+    registered_servicer, registered_server = fakes.register_analysis.call_args.args
 
     assert isinstance(registered_servicer, AnalysisEngineServicer)
+    assert registered_servicer._workflow is fakes.workflow
     assert registered_server is fake_server
 
-    register_health.assert_called_once_with(
+    fakes.register_health.assert_called_once_with(
         fake_health,
         fake_server,
     )
@@ -258,23 +329,147 @@ async def test_serve_starts_and_stops_server(monkeypatch) -> None:
 
     assert fake_health.graceful_shutdown_calls == 1
 
-    assert fake_loop.added == [
+    assert fakes.loop.added == [
         signal.SIGTERM,
         signal.SIGINT,
     ]
 
-    assert fake_loop.removed == [
+    assert fakes.loop.removed == [
         signal.SIGTERM,
         signal.SIGINT,
     ]
 
 
 @pytest.mark.asyncio
-async def test_serve_fails_when_port_binding_fails(monkeypatch) -> None:
+async def test_serve_stops_when_grpc_configuration_loading_fails(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    fake_server = FakeServer()
+    fake_health = FakeHealthServicer()
+
+    fakes = install_server_fakes(
+        monkeypatch,
+        fake_server,
+        fake_health,
+    )
+
+    fakes.grpc_config_loader.side_effect = ValueError(
+        "Invalid gRPC configuration",
+    )
+
+    with pytest.raises(
+        ValueError,
+        match="Invalid gRPC configuration",
+    ):
+        await server_module.serve()
+
+    fakes.grpc_config_loader.assert_called_once_with()
+    fakes.llm_config_loader.assert_not_called()
+    fakes.llm_client_factory.assert_not_called()
+    fakes.workflow_factory.assert_not_called()
+    fakes.server_factory.assert_not_called()
+
+
+@pytest.mark.asyncio
+async def test_serve_stops_when_llm_configuration_loading_fails(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    fake_server = FakeServer()
+    fake_health = FakeHealthServicer()
+
+    fakes = install_server_fakes(
+        monkeypatch,
+        fake_server,
+        fake_health,
+    )
+
+    fakes.llm_config_loader.side_effect = ValueError(
+        "LLM configuration is invalid",
+    )
+
+    with pytest.raises(
+        ValueError,
+        match="LLM configuration is invalid",
+    ):
+        await server_module.serve()
+
+    fakes.grpc_config_loader.assert_called_once_with()
+    fakes.llm_config_loader.assert_called_once_with()
+    fakes.llm_client_factory.assert_not_called()
+    fakes.workflow_factory.assert_not_called()
+    fakes.server_factory.assert_not_called()
+
+
+@pytest.mark.asyncio
+async def test_serve_stops_when_llm_client_initialization_fails(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    fake_server = FakeServer()
+    fake_health = FakeHealthServicer()
+
+    fakes = install_server_fakes(
+        monkeypatch,
+        fake_server,
+        fake_health,
+    )
+
+    fakes.llm_client_factory.side_effect = RuntimeError(
+        "LLM client initialization failed",
+    )
+
+    with pytest.raises(
+        RuntimeError,
+        match="LLM client initialization failed",
+    ):
+        await server_module.serve()
+
+    fakes.llm_client_factory.assert_called_once_with(
+        fakes.llm_config,
+    )
+    fakes.workflow_factory.assert_not_called()
+    fakes.server_factory.assert_not_called()
+
+
+@pytest.mark.asyncio
+async def test_serve_stops_when_workflow_initialization_fails(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    fake_server = FakeServer()
+    fake_health = FakeHealthServicer()
+
+    fakes = install_server_fakes(
+        monkeypatch,
+        fake_server,
+        fake_health,
+    )
+
+    fakes.workflow_factory.side_effect = RuntimeError(
+        "Workflow initialization failed",
+    )
+
+    with pytest.raises(
+        RuntimeError,
+        match="Workflow initialization failed",
+    ):
+        await server_module.serve()
+
+    fakes.llm_client_factory.assert_called_once_with(
+        fakes.llm_config,
+    )
+    fakes.workflow_factory.assert_called_once_with(
+        fakes.llm_client,
+    )
+    fakes.server_factory.assert_not_called()
+
+
+@pytest.mark.asyncio
+async def test_serve_fails_when_port_binding_fails(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
     fake_server = FakeServer(bound_port=0)
     fake_health = FakeHealthServicer()
 
-    fake_loop, *_ = install_server_fakes(
+    fakes = install_server_fakes(
         monkeypatch,
         fake_server,
         fake_health,
@@ -286,25 +481,27 @@ async def test_serve_fails_when_port_binding_fails(monkeypatch) -> None:
     ):
         await server_module.serve()
 
-    assert fake_server.start_calls == 0
-    assert fake_loop.added == []
+    fake_server_started = fake_server.start_calls == 0
+
+    assert fake_server_started
+    assert fakes.loop.added == []
     assert fake_health.graceful_shutdown_calls == 0
 
 
 @pytest.mark.asyncio
 async def test_serve_cleans_up_partial_signal_registration(
-    monkeypatch,
+    monkeypatch: pytest.MonkeyPatch,
 ) -> None:
     fake_server = FakeServer()
     fake_health = FakeHealthServicer()
 
-    fake_loop, *_ = install_server_fakes(
+    fakes = install_server_fakes(
         monkeypatch,
         fake_server,
         fake_health,
     )
 
-    fake_loop.fail_on_add = signal.SIGINT
+    fakes.loop.fail_on_add = signal.SIGINT
 
     with pytest.raises(
         OSError,
@@ -312,12 +509,12 @@ async def test_serve_cleans_up_partial_signal_registration(
     ):
         await server_module.serve()
 
-    assert fake_loop.added == [
+    assert fakes.loop.added == [
         signal.SIGTERM,
         signal.SIGINT,
     ]
 
-    assert fake_loop.removed == [
+    assert fakes.loop.removed == [
         signal.SIGTERM,
     ]
 
@@ -327,14 +524,14 @@ async def test_serve_cleans_up_partial_signal_registration(
 
 @pytest.mark.asyncio
 async def test_serve_propagates_server_start_failure(
-    monkeypatch,
+    monkeypatch: pytest.MonkeyPatch,
 ) -> None:
     fake_server = FakeServer(
         start_error=RuntimeError("Server startup failed"),
     )
     fake_health = FakeHealthServicer()
 
-    fake_loop, *_ = install_server_fakes(
+    fakes = install_server_fakes(
         monkeypatch,
         fake_server,
         fake_health,
@@ -351,7 +548,7 @@ async def test_serve_propagates_server_start_failure(
     assert fake_server.stop_calls == []
     assert fake_health.graceful_shutdown_calls == 0
 
-    assert fake_loop.removed == [
+    assert fakes.loop.removed == [
         signal.SIGTERM,
         signal.SIGINT,
     ]
@@ -359,12 +556,12 @@ async def test_serve_propagates_server_start_failure(
 
 @pytest.mark.asyncio
 async def test_serve_stops_server_if_serving_health_update_fails(
-    monkeypatch,
+    monkeypatch: pytest.MonkeyPatch,
 ) -> None:
     fake_server = FakeServer()
     fake_health = FakeHealthServicer(fail_on_set_call=3)
 
-    fake_loop, *_ = install_server_fakes(
+    fakes = install_server_fakes(
         monkeypatch,
         fake_server,
         fake_health,
@@ -381,18 +578,20 @@ async def test_serve_stops_server_if_serving_health_update_fails(
     assert fake_server.stopped is True
     assert fake_health.graceful_shutdown_calls == 1
 
-    assert fake_loop.removed == [
+    assert fakes.loop.removed == [
         signal.SIGTERM,
         signal.SIGINT,
     ]
 
 
 @pytest.mark.asyncio
-async def test_serve_handles_task_cancellation(monkeypatch) -> None:
+async def test_serve_handles_task_cancellation(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
     fake_server = FakeServer()
     fake_health = FakeHealthServicer()
 
-    fake_loop, *_ = install_server_fakes(
+    fakes = install_server_fakes(
         monkeypatch,
         fake_server,
         fake_health,
@@ -418,7 +617,7 @@ async def test_serve_handles_task_cancellation(monkeypatch) -> None:
     assert fake_server.stop_calls == [30.0]
     assert fake_health.graceful_shutdown_calls == 1
 
-    assert fake_loop.removed == [
+    assert fakes.loop.removed == [
         signal.SIGTERM,
         signal.SIGINT,
     ]
@@ -426,20 +625,20 @@ async def test_serve_handles_task_cancellation(monkeypatch) -> None:
 
 @pytest.mark.asyncio
 async def test_serve_stops_server_when_health_shutdown_fails(
-    monkeypatch,
+    monkeypatch: pytest.MonkeyPatch,
 ) -> None:
     fake_server = FakeServer()
     fake_health = FakeHealthServicer(
         shutdown_error=RuntimeError("Health shutdown failed"),
     )
 
-    fake_loop, *_ = install_server_fakes(
+    fakes = install_server_fakes(
         monkeypatch,
         fake_server,
         fake_health,
     )
 
-    fake_server.on_start = lambda: fake_loop.handlers[signal.SIGTERM]()
+    fake_server.on_start = lambda: fakes.loop.handlers[signal.SIGTERM]()
 
     with pytest.raises(
         RuntimeError,
@@ -451,7 +650,7 @@ async def test_serve_stops_server_when_health_shutdown_fails(
     assert fake_server.stop_calls == [30.0]
     assert fake_server.stopped is True
 
-    assert fake_loop.removed == [
+    assert fakes.loop.removed == [
         signal.SIGTERM,
         signal.SIGINT,
     ]
@@ -459,20 +658,20 @@ async def test_serve_stops_server_when_health_shutdown_fails(
 
 @pytest.mark.asyncio
 async def test_serve_propagates_server_stop_failure(
-    monkeypatch,
+    monkeypatch: pytest.MonkeyPatch,
 ) -> None:
     fake_server = FakeServer(
         stop_error=RuntimeError("Server shutdown failed"),
     )
     fake_health = FakeHealthServicer()
 
-    fake_loop, *_ = install_server_fakes(
+    fakes = install_server_fakes(
         monkeypatch,
         fake_server,
         fake_health,
     )
 
-    fake_server.on_start = lambda: fake_loop.handlers[signal.SIGTERM]()
+    fake_server.on_start = lambda: fakes.loop.handlers[signal.SIGTERM]()
 
     with pytest.raises(
         RuntimeError,
@@ -484,7 +683,7 @@ async def test_serve_propagates_server_stop_failure(
     assert fake_server.stop_calls == [30.0]
     assert fake_server.stopped is False
 
-    assert fake_loop.removed == [
+    assert fakes.loop.removed == [
         signal.SIGTERM,
         signal.SIGINT,
     ]
