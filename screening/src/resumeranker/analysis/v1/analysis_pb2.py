@@ -25,7 +25,7 @@ _sym_db = _symbol_database.Default()
 from google.protobuf import struct_pb2 as google_dot_protobuf_dot_struct__pb2
 
 
-DESCRIPTOR = _descriptor_pool.Default().AddSerializedFile(b'\n\'resumeranker/analysis/v1/analysis.proto\x12\x18resumeranker.analysis.v1\x1a\x1cgoogle/protobuf/struct.proto\"v\n\x0e\x41nalyzeRequest\x12\x45\n\tdocuments\x18\x01 \x03(\x0b\x32\'.resumeranker.analysis.v1.InputDocumentR\tdocuments\x12\x1d\n\nrequest_id\x18\x02 \x01(\tR\trequestId\"\x88\x01\n\rInputDocument\x12\x0e\n\x02id\x18\x01 \x01(\tR\x02id\x12\x12\n\x04role\x18\x02 \x01(\tR\x04role\x12\x1a\n\x08\x66ilename\x18\x03 \x01(\tR\x08\x66ilename\x12\x1d\n\nmedia_type\x18\x04 \x01(\tR\tmediaType\x12\x18\n\x07\x63ontent\x18\x05 \x01(\x0cR\x07\x63ontent\"\xc0\x01\n\x0f\x41nalyzeResponse\x12\x42\n\x06report\x18\x01 \x01(\x0b\x32(.resumeranker.analysis.v1.AnalysisReportH\x00R\x06report\x12?\n\x05\x65rror\x18\x02 \x01(\x0b\x32\'.resumeranker.analysis.v1.AnalysisErrorH\x00R\x05\x65rror\x12\x1d\n\nrequest_id\x18\x03 \x01(\tR\trequestIdB\t\n\x07outcome\"\xad\x01\n\x0e\x41nalysisReport\x12\x18\n\x07summary\x18\x01 \x01(\tR\x07summary\x12(\n\roverall_score\x18\x02 \x01(\rH\x00R\x0coverallScore\x88\x01\x01\x12\x45\n\x08sections\x18\x03 \x03(\x0b\x32).resumeranker.analysis.v1.AnalysisSectionR\x08sectionsB\x10\n\x0e_overall_score\"\xbc\x01\n\x0f\x41nalysisSection\x12\x0e\n\x02id\x18\x01 \x01(\tR\x02id\x12\x14\n\x05label\x18\x02 \x01(\tR\x05label\x12\x19\n\x05score\x18\x03 \x01(\rH\x00R\x05score\x88\x01\x01\x12 \n\x0b\x64\x65scription\x18\x04 \x01(\tR\x0b\x64\x65scription\x12<\n\x05items\x18\x05 \x03(\x0b\x32&.resumeranker.analysis.v1.AnalysisItemR\x05itemsB\x08\n\x06_score\"\xdb\x01\n\x0c\x41nalysisItem\x12\x0e\n\x02id\x18\x01 \x01(\tR\x02id\x12\x12\n\x04type\x18\x02 \x01(\tR\x04type\x12\x14\n\x05title\x18\x03 \x01(\tR\x05title\x12 \n\x0b\x64\x65scription\x18\x04 \x01(\tR\x0b\x64\x65scription\x12+\n\x04\x64\x61ta\x18\x05 \x01(\x0b\x32\x17.google.protobuf.StructR\x04\x64\x61ta\x12\x42\n\x08\x65vidence\x18\x06 \x03(\x0b\x32&.resumeranker.analysis.v1.EvidenceItemR\x08\x65vidence\"q\n\x0c\x45videnceItem\x12\x1f\n\x0b\x64ocument_id\x18\x01 \x01(\tR\ndocumentId\x12\x12\n\x04text\x18\x02 \x01(\tR\x04text\x12\x1f\n\x08location\x18\x03 \x01(\tH\x00R\x08location\x88\x01\x01\x42\x0b\n\t_location\"\xa8\x01\n\rAnalysisError\x12\x12\n\x04\x63ode\x18\x01 \x01(\tR\x04\x63ode\x12\x18\n\x07message\x18\x02 \x01(\tR\x07message\x12\x1c\n\tretryable\x18\x03 \x01(\x08R\tretryable\x12\x33\n\x13retry_after_seconds\x18\x04 \x01(\rH\x00R\x11retryAfterSeconds\x88\x01\x01\x42\x16\n\x14_retry_after_seconds2w\n\x15\x41nalysisEngineService\x12^\n\x07\x41nalyze\x12(.resumeranker.analysis.v1.AnalyzeRequest\x1a).resumeranker.analysis.v1.AnalyzeResponseb\x06proto3')
+DESCRIPTOR = _descriptor_pool.Default().AddSerializedFile(b'\n\'resumeranker/analysis/v1/analysis.proto\x12\x18resumeranker.analysis.v1\x1a\x1cgoogle/protobuf/struct.proto\"v\n\x0e\x41nalyzeRequest\x12\x45\n\tdocuments\x18\x01 \x03(\x0b\x32\'.resumeranker.analysis.v1.InputDocumentR\tdocuments\x12\x1d\n\nrequest_id\x18\x02 \x01(\tR\trequestId\"\x88\x01\n\rInputDocument\x12\x0e\n\x02id\x18\x01 \x01(\tR\x02id\x12\x12\n\x04role\x18\x02 \x01(\tR\x04role\x12\x1a\n\x08\x66ilename\x18\x03 \x01(\tR\x08\x66ilename\x12\x1d\n\nmedia_type\x18\x04 \x01(\tR\tmediaType\x12\x18\n\x07\x63ontent\x18\x05 \x01(\x0cR\x07\x63ontent\"\xc0\x01\n\x0f\x41nalyzeResponse\x12\x42\n\x06report\x18\x01 \x01(\x0b\x32(.resumeranker.analysis.v1.AnalysisReportH\x00R\x06report\x12?\n\x05\x65rror\x18\x02 \x01(\x0b\x32\'.resumeranker.analysis.v1.AnalysisErrorH\x00R\x05\x65rror\x12\x1d\n\nrequest_id\x18\x03 \x01(\tR\trequestIdB\t\n\x07outcome\"\x8c\x02\n\x0e\x41nalysisReport\x12\x18\n\x07summary\x18\x01 \x01(\tR\x07summary\x12(\n\roverall_score\x18\x02 \x01(\rH\x00R\x0coverallScore\x88\x01\x01\x12\x45\n\x08sections\x18\x03 \x03(\x0b\x32).resumeranker.analysis.v1.AnalysisSectionR\x08sections\x12%\n\x0ematched_skills\x18\x04 \x03(\tR\rmatchedSkills\x12\x36\n\x17missing_critical_skills\x18\x05 \x03(\tR\x15missingCriticalSkillsB\x10\n\x0e_overall_score\"\xbc\x01\n\x0f\x41nalysisSection\x12\x0e\n\x02id\x18\x01 \x01(\tR\x02id\x12\x14\n\x05label\x18\x02 \x01(\tR\x05label\x12\x19\n\x05score\x18\x03 \x01(\rH\x00R\x05score\x88\x01\x01\x12 \n\x0b\x64\x65scription\x18\x04 \x01(\tR\x0b\x64\x65scription\x12<\n\x05items\x18\x05 \x03(\x0b\x32&.resumeranker.analysis.v1.AnalysisItemR\x05itemsB\x08\n\x06_score\"\xdb\x01\n\x0c\x41nalysisItem\x12\x0e\n\x02id\x18\x01 \x01(\tR\x02id\x12\x12\n\x04type\x18\x02 \x01(\tR\x04type\x12\x14\n\x05title\x18\x03 \x01(\tR\x05title\x12 \n\x0b\x64\x65scription\x18\x04 \x01(\tR\x0b\x64\x65scription\x12+\n\x04\x64\x61ta\x18\x05 \x01(\x0b\x32\x17.google.protobuf.StructR\x04\x64\x61ta\x12\x42\n\x08\x65vidence\x18\x06 \x03(\x0b\x32&.resumeranker.analysis.v1.EvidenceItemR\x08\x65vidence\"q\n\x0c\x45videnceItem\x12\x1f\n\x0b\x64ocument_id\x18\x01 \x01(\tR\ndocumentId\x12\x12\n\x04text\x18\x02 \x01(\tR\x04text\x12\x1f\n\x08location\x18\x03 \x01(\tH\x00R\x08location\x88\x01\x01\x42\x0b\n\t_location\"\xa8\x01\n\rAnalysisError\x12\x12\n\x04\x63ode\x18\x01 \x01(\tR\x04\x63ode\x12\x18\n\x07message\x18\x02 \x01(\tR\x07message\x12\x1c\n\tretryable\x18\x03 \x01(\x08R\tretryable\x12\x33\n\x13retry_after_seconds\x18\x04 \x01(\rH\x00R\x11retryAfterSeconds\x88\x01\x01\x42\x16\n\x14_retry_after_seconds2w\n\x15\x41nalysisEngineService\x12^\n\x07\x41nalyze\x12(.resumeranker.analysis.v1.AnalyzeRequest\x1a).resumeranker.analysis.v1.AnalyzeResponseb\x06proto3')
 
 _globals = globals()
 _builder.BuildMessageAndEnumDescriptors(DESCRIPTOR, _globals)
@@ -39,15 +39,15 @@ if not _descriptor._USE_C_DESCRIPTORS:
   _globals['_ANALYZERESPONSE']._serialized_start=359
   _globals['_ANALYZERESPONSE']._serialized_end=551
   _globals['_ANALYSISREPORT']._serialized_start=554
-  _globals['_ANALYSISREPORT']._serialized_end=727
-  _globals['_ANALYSISSECTION']._serialized_start=730
-  _globals['_ANALYSISSECTION']._serialized_end=918
-  _globals['_ANALYSISITEM']._serialized_start=921
-  _globals['_ANALYSISITEM']._serialized_end=1140
-  _globals['_EVIDENCEITEM']._serialized_start=1142
-  _globals['_EVIDENCEITEM']._serialized_end=1255
-  _globals['_ANALYSISERROR']._serialized_start=1258
-  _globals['_ANALYSISERROR']._serialized_end=1426
-  _globals['_ANALYSISENGINESERVICE']._serialized_start=1428
-  _globals['_ANALYSISENGINESERVICE']._serialized_end=1547
+  _globals['_ANALYSISREPORT']._serialized_end=822
+  _globals['_ANALYSISSECTION']._serialized_start=825
+  _globals['_ANALYSISSECTION']._serialized_end=1013
+  _globals['_ANALYSISITEM']._serialized_start=1016
+  _globals['_ANALYSISITEM']._serialized_end=1235
+  _globals['_EVIDENCEITEM']._serialized_start=1237
+  _globals['_EVIDENCEITEM']._serialized_end=1350
+  _globals['_ANALYSISERROR']._serialized_start=1353
+  _globals['_ANALYSISERROR']._serialized_end=1521
+  _globals['_ANALYSISENGINESERVICE']._serialized_start=1523
+  _globals['_ANALYSISENGINESERVICE']._serialized_end=1642
 # @@protoc_insertion_point(module_scope)

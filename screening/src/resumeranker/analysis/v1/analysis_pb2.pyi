@@ -109,20 +109,28 @@ class AnalysisReport(_message.Message):
     SUMMARY_FIELD_NUMBER: _builtins.int
     OVERALL_SCORE_FIELD_NUMBER: _builtins.int
     SECTIONS_FIELD_NUMBER: _builtins.int
+    MATCHED_SKILLS_FIELD_NUMBER: _builtins.int
+    MISSING_CRITICAL_SKILLS_FIELD_NUMBER: _builtins.int
     summary: _builtins.str
     overall_score: _builtins.int
     @_builtins.property
     def sections(self) -> _containers.RepeatedCompositeFieldContainer[Global___AnalysisSection]: ...
+    @_builtins.property
+    def matched_skills(self) -> _containers.RepeatedScalarFieldContainer[_builtins.str]: ...
+    @_builtins.property
+    def missing_critical_skills(self) -> _containers.RepeatedScalarFieldContainer[_builtins.str]: ...
     def __init__(
         self,
         *,
         summary: _builtins.str = ...,
         overall_score: _builtins.int | None = ...,
         sections: _abc.Iterable[Global___AnalysisSection] | None = ...,
+        matched_skills: _abc.Iterable[_builtins.str] | None = ...,
+        missing_critical_skills: _abc.Iterable[_builtins.str] | None = ...,
     ) -> None: ...
     _HasFieldArgType: _TypeAlias = _typing.Literal["_overall_score", b"_overall_score", "overall_score", b"overall_score"]  # noqa: Y015
     def HasField(self, field_name: _HasFieldArgType) -> _builtins.bool: ...
-    _ClearFieldArgType: _TypeAlias = _typing.Literal["_overall_score", b"_overall_score", "overall_score", b"overall_score", "sections", b"sections", "summary", b"summary"]  # noqa: Y015
+    _ClearFieldArgType: _TypeAlias = _typing.Literal["_overall_score", b"_overall_score", "matched_skills", b"matched_skills", "missing_critical_skills", b"missing_critical_skills", "overall_score", b"overall_score", "sections", b"sections", "summary", b"summary"]  # noqa: Y015
     def ClearField(self, field_name: _ClearFieldArgType) -> None: ...
     _WhichOneofReturnType__overall_score: _TypeAlias = _typing.Literal["overall_score"]  # noqa: Y015
     _WhichOneofArgType__overall_score: _TypeAlias = _typing.Literal["_overall_score", b"_overall_score"]  # noqa: Y015
