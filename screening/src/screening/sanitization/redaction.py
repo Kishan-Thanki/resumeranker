@@ -48,9 +48,7 @@ def redact_pii(
     if not isinstance(text, str):
         raise TypeError("Text must be a string.")
 
-    if isinstance(spans, (str, bytes, bytearray)) or not isinstance(
-        spans, Sequence
-    ):
+    if isinstance(spans, (str, bytes, bytearray)) or not isinstance(spans, Sequence):
         raise TypeError("Spans must be a sequence.")
 
     if isinstance(entities_to_redact, (str, bytes, bytearray)) or not isinstance(
@@ -85,8 +83,7 @@ def redact_pii(
             raise ValueError("Span positions do not match the supplied text.")
 
     selected_spans = [
-        span for span in spans
-        if span.entity_type in selected_entity_types
+        span for span in spans if span.entity_type in selected_entity_types
     ]
 
     if not selected_spans:
@@ -112,9 +109,7 @@ def redact_pii(
                 "replace",
                 {"new_value": f"<{entity_type}>"},
             )
-            for entity_type in {
-                span.entity_type for span in selected_spans
-            }
+            for entity_type in {span.entity_type for span in selected_spans}
         },
     }
 

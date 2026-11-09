@@ -1,4 +1,3 @@
-
 # =============================================================================
 # AI-ASSISTED TEST FILE
 # Generated with AI coding assistance.
@@ -117,9 +116,7 @@ def test_setup_logging_normalizes_log_level(
 
     logging_module.setup_logging()
 
-    assert screening_logger.level == logging._nameToLevel[
-        level_name.strip().upper()
-    ]
+    assert screening_logger.level == logging._nameToLevel[level_name.strip().upper()]
 
 
 @pytest.mark.parametrize("level_name", ["", "   "])

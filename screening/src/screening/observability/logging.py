@@ -86,9 +86,7 @@ class JSONFormatter(logging.Formatter):
             log_obj["attributes"] = attributes
 
         if record.exc_info:
-            log_obj["exception"] = "".join(
-                traceback.format_exception(*record.exc_info)
-            )
+            log_obj["exception"] = "".join(traceback.format_exception(*record.exc_info))
 
         if record.stack_info:
             log_obj["stack_info"] = record.stack_info

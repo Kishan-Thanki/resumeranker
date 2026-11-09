@@ -1,4 +1,3 @@
-
 # =============================================================================
 # AI-ASSISTED TEST FILE
 # Generated with AI coding assistance.
@@ -31,13 +30,7 @@ def _build_pdf(*page_texts: str | None) -> bytes:
             .replace(b")", b"\\)")
         )
 
-        return (
-            b"BT\n"
-            b"/F1 12 Tf\n"
-            b"72 720 Td\n"
-            b"(" + escaped + b") Tj\n"
-            b"ET"
-        )
+        return b"BT\n/F1 12 Tf\n72 720 Td\n(" + escaped + b") Tj\nET"
 
     page_count = len(page_texts)
     font_id = 3 + (2 * page_count)
@@ -46,20 +39,12 @@ def _build_pdf(*page_texts: str | None) -> bytes:
         1: b"<< /Type /Catalog /Pages 2 0 R >>",
     }
 
-    page_ids = [
-        3 + (2 * index)
-        for index in range(page_count)
-    ]
+    page_ids = [3 + (2 * index) for index in range(page_count)]
 
-    kids = b" ".join(
-        f"{page_id} 0 R".encode("ascii")
-        for page_id in page_ids
-    )
+    kids = b" ".join(f"{page_id} 0 R".encode("ascii") for page_id in page_ids)
 
     objects[2] = (
-        b"<< /Type /Pages /Kids ["
-        + kids
-        + f"] /Count {page_count} >>".encode("ascii")
+        b"<< /Type /Pages /Kids [" + kids + f"] /Count {page_count} >>".encode("ascii")
     )
 
     for index, text in enumerate(page_texts):
@@ -90,33 +75,24 @@ def _build_pdf(*page_texts: str | None) -> bytes:
         b"/Encoding /WinAnsiEncoding >>"
     )
 
-    pdf = bytearray(
-        b"%PDF-1.7\n"
-        b"%\xe2\xe3\xcf\xd3\n"
-    )
+    pdf = bytearray(b"%PDF-1.7\n%\xe2\xe3\xcf\xd3\n")
 
     offsets = [0]
 
     for object_id in range(1, font_id + 1):
         offsets.append(len(pdf))
 
-        pdf.extend(
-            f"{object_id} 0 obj\n".encode("ascii")
-        )
+        pdf.extend(f"{object_id} 0 obj\n".encode("ascii"))
         pdf.extend(objects[object_id])
         pdf.extend(b"\nendobj\n")
 
     xref_offset = len(pdf)
 
-    pdf.extend(
-        f"xref\n0 {font_id + 1}\n".encode("ascii")
-    )
+    pdf.extend(f"xref\n0 {font_id + 1}\n".encode("ascii"))
     pdf.extend(b"0000000000 65535 f \n")
 
     for offset in offsets[1:]:
-        pdf.extend(
-            f"{offset:010d} 00000 n \n".encode("ascii")
-        )
+        pdf.extend(f"{offset:010d} 00000 n \n".encode("ascii"))
 
     pdf.extend(
         (
@@ -194,9 +170,7 @@ def test_extract_text_joins_page_content_with_blank_lines() -> None:
         "Resume",
     )
 
-    assert result == (
-        "First page evidence.\n\nSecond page evidence."
-    )
+    assert result == ("First page evidence.\n\nSecond page evidence.")
 
 
 def test_extract_text_rejects_zero_page_pdf() -> None:
@@ -238,8 +212,7 @@ def test_extract_text_preserves_accented_latin_characters() -> None:
 
 def test_extract_text_accepts_page_count_at_limit() -> None:
     expected_pages = [
-        f"Page {page_number}."
-        for page_number in range(1, MAX_PDF_PAGES + 1)
+        f"Page {page_number}." for page_number in range(1, MAX_PDF_PAGES + 1)
     ]
 
     result = extract_text(
@@ -252,17 +225,12 @@ def test_extract_text_accepts_page_count_at_limit() -> None:
 
 def test_extract_text_rejects_page_count_above_limit() -> None:
     pdf = _build_pdf(
-        *(
-            f"Page {page_number}."
-            for page_number in range(MAX_PDF_PAGES + 1)
-        ),
+        *(f"Page {page_number}." for page_number in range(MAX_PDF_PAGES + 1)),
     )
 
     with pytest.raises(
         PDFExtractionError,
-        match=(
-            f"Resume PDF exceeds the {MAX_PDF_PAGES}-page limit"
-        ),
+        match=(f"Resume PDF exceeds the {MAX_PDF_PAGES}-page limit"),
     ):
         extract_text(
             pdf,

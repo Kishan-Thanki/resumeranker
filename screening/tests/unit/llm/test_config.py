@@ -197,7 +197,7 @@ def test_load_treats_blank_optional_values_as_unset(
 
 def test_config_requires_api_key() -> None:
     with pytest.raises(ValidationError):
-        LLMConfig(model="openai/gpt-4o-mini")
+        LLMConfig(model="openai/gpt-4o-mini")  # type: ignore[call-arg]
 
 
 def test_config_is_immutable() -> None:

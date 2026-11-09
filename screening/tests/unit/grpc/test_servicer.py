@@ -11,7 +11,8 @@ import screening.grpc.servicer as servicer_module
 from resumeranker.analysis.v1 import analysis_pb2
 from screening.analysis.models import AnalysisReport
 from screening.observability.request_context import request_id_var
-from screening.sanitization import DocumentValidationError, PDFExtractionError
+from screening.sanitization.pdf import PDFExtractionError
+from screening.sanitization.validation import DocumentValidationError
 from screening.workflow import ScreeningWorkflow, ScreeningWorkflowError
 
 

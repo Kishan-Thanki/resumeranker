@@ -121,9 +121,7 @@ def test_detect_returns_empty_list_for_blank_text(
 def test_detect_initializes_analyzer_lazily(
     monkeypatch: pytest.MonkeyPatch,
 ) -> None:
-    provider_factory, analyzer_factory, analyzer = (
-        _install_fake_analyzer(monkeypatch)
-    )
+    provider_factory, analyzer_factory, analyzer = _install_fake_analyzer(monkeypatch)
     detector = PresidioPIIDetector()
 
     provider_factory.assert_not_called()
@@ -208,9 +206,7 @@ def test_detect_converts_analyzer_results_to_pii_spans(
 def test_detect_reuses_cached_analyzer(
     monkeypatch: pytest.MonkeyPatch,
 ) -> None:
-    provider_factory, analyzer_factory, analyzer = (
-        _install_fake_analyzer(monkeypatch)
-    )
+    provider_factory, analyzer_factory, analyzer = _install_fake_analyzer(monkeypatch)
     detector = PresidioPIIDetector()
 
     assert detector.detect("First document.") == []
@@ -224,15 +220,10 @@ def test_detect_reuses_cached_analyzer(
 def test_detect_initializes_analyzer_once_across_threads(
     monkeypatch: pytest.MonkeyPatch,
 ) -> None:
-    provider_factory, analyzer_factory, analyzer = (
-        _install_fake_analyzer(monkeypatch)
-    )
+    provider_factory, analyzer_factory, analyzer = _install_fake_analyzer(monkeypatch)
     detector = PresidioPIIDetector()
 
-    texts = [
-        f"Document number {index}."
-        for index in range(20)
-    ]
+    texts = [f"Document number {index}." for index in range(20)]
 
     with ThreadPoolExecutor(max_workers=8) as executor:
         results = list(executor.map(detector.detect, texts))

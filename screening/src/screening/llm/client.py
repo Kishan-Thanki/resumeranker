@@ -6,6 +6,7 @@ import instructor
 from litellm import acompletion
 from pydantic import BaseModel
 
+from screening.common.validation import require_non_empty_prompt_str
 from screening.llm.config import LLMConfig
 from screening.llm.interfaces import ResponseT
 
@@ -26,11 +27,8 @@ class LiteLLMClient:
     ) -> ResponseT:
         """Generate and validate a structured LLM response."""
 
-        if not isinstance(system_prompt, str) or not system_prompt.strip():
-            raise ValueError("System prompt cannot be empty.")
-
-        if not isinstance(user_prompt, str) or not user_prompt.strip():
-            raise ValueError("User prompt cannot be empty.")
+        require_non_empty_prompt_str(system_prompt, "System prompt")
+        require_non_empty_prompt_str(user_prompt, "User prompt")
 
         if not isinstance(response_model, type) or not issubclass(
             response_model,

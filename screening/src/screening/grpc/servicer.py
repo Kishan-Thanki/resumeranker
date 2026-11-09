@@ -10,10 +10,8 @@ import grpc
 from resumeranker.analysis.v1 import analysis_pb2, analysis_pb2_grpc
 from screening.grpc.mappers import map_report_to_pb
 from screening.observability.request_context import request_id_var
-from screening.sanitization import (
-    DocumentValidationError,
-    PDFExtractionError,
-)
+from screening.sanitization.pdf import PDFExtractionError
+from screening.sanitization.validation import DocumentValidationError
 from screening.workflow import ScreeningWorkflow, ScreeningWorkflowError
 
 logger = logging.getLogger(__name__)
