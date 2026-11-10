@@ -5,11 +5,10 @@ import logging
 from dataclasses import dataclass
 
 from screening.analysis.evaluation import SectionEvaluator
-from screening.analysis.extraction import AnalysisExtractor
 from screening.analysis.matching import RequirementMatcher
 from screening.analysis.models import AnalysisReport
+from screening.analysis.preparation import AnalysisPreparer
 from screening.analysis.reporting import ReportGenerator
-from screening.analysis.verification import verify_extractions
 from screening.llm.interfaces import StructuredLLM
 from screening.sanitization.pipeline import sanitize_document
 from screening.sanitization.validation import validate_documents
@@ -57,7 +56,7 @@ class ScreeningWorkflow:
     """Orchestrate the complete resume screening workflow."""
 
     def __init__(self, llm: StructuredLLM) -> None:
-        self._extractor = AnalysisExtractor(llm)
+        self._preparer = AnalysisPreparer(llm)
         self._matcher = RequirementMatcher(llm)
         self._evaluator = SectionEvaluator(llm)
         self._report_generator = ReportGenerator(llm)
@@ -73,11 +72,10 @@ class ScreeningWorkflow:
         Processing stages:
 
         1. Validate, extract and redact both documents.
-        2. Extract structured job requirements and resume claims.
-        3. Verify extracted evidence against the original redacted texts.
-        4. Match candidate claims against job requirements.
-        5. Evaluate the resulting screening sections.
-        6. Generate the final analysis report.
+        2. Extract structured requirements and claims, then verify their evidence.
+        3. Match candidate claims against job requirements.
+        4. Evaluate the resulting screening sections.
+        5. Generate the final analysis report.
 
         Synchronous PDF and PII processing runs in a worker thread so
         it does not block the asynchronous gRPC event loop.
@@ -93,25 +91,12 @@ class ScreeningWorkflow:
 
         logger.info("Document preparation completed")
 
-        requirements, claims = await asyncio.gather(
-            self._extractor.extract_requirements(
-                documents.job_description_text,
-            ),
-            self._extractor.extract_claims(
-                documents.resume_text,
-            ),
-        )
-
-        logger.info("Structured extraction completed")
-
-        verified = verify_extractions(
-            requirements=requirements,
-            claims=claims,
+        verified = await self._preparer.prepare(
             job_description_text=documents.job_description_text,
             resume_text=documents.resume_text,
         )
 
-        logger.info("Evidence verification completed")
+        logger.info("Structured extraction and evidence verification completed")
 
         if not verified.job_description.requirements:
             raise ScreeningWorkflowError(
