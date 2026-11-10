@@ -2,7 +2,7 @@ from __future__ import annotations
 
 import json
 from collections.abc import Sequence
-from typing import get_args
+from typing import cast, get_args
 
 from pydantic import BaseModel, ConfigDict, Field
 
@@ -38,13 +38,14 @@ _SECTION_LABELS: dict[SectionCategory, str] = {
 }
 
 
+_VALID_SECTION_CATEGORIES: frozenset[str] = frozenset(get_args(SectionCategory))
+
+
 def _parse_section_category(value: str) -> SectionCategory:
     """Validate a string and return its canonical section category."""
 
-    _valid: set[str] = set(get_args(SectionCategory))
-
-    if value in _valid:
-        return value  # type: ignore[return-value]
+    if value in _VALID_SECTION_CATEGORIES:
+        return cast(SectionCategory, value)
 
     raise ValueError(f"Unknown screening section: {value!r}.")
 

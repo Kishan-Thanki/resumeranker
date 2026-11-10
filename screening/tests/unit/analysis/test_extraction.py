@@ -1,8 +1,7 @@
 # =============================================================================
 # AI-ASSISTED TEST FILE
 # Generated with AI coding assistance.
-# Do not modify directly. Update the corresponding test-generation instructions
-# and regenerate this file when changes are required.
+# Maintained directly in the repository; no separate generator is configured.
 # =============================================================================
 
 from __future__ import annotations
@@ -300,8 +299,15 @@ def test_jd_extraction_prompt_contains_all_section_categories() -> None:
 
     prompt = _JD_EXTRACTION_PROMPT.lower()
 
-    for category in ("skills", "experience", "education", "project",
-                     "certification", "achievement", "other"):
+    for category in (
+        "skills",
+        "experience",
+        "education",
+        "project",
+        "certification",
+        "achievement",
+        "other",
+    ):
         assert category in prompt, f"Category {category!r} missing from JD prompt"
 
 
@@ -311,8 +317,15 @@ def test_resume_extraction_prompt_contains_all_section_categories() -> None:
 
     prompt = _RESUME_EXTRACTION_PROMPT.lower()
 
-    for category in ("skills", "experience", "education", "project",
-                     "certification", "achievement", "other"):
+    for category in (
+        "skills",
+        "experience",
+        "education",
+        "project",
+        "certification",
+        "achievement",
+        "other",
+    ):
         assert category in prompt, f"Category {category!r} missing from resume prompt"
 
 
@@ -355,23 +368,23 @@ def test_jd_prompt_priority_normalization_wording_map(
         assert any(
             signal in prompt
             for signal in ("mandatory", "essential", "must-have", "minimum")
-        ), (
-            f"JD prompt missing mandatory-signal rule for wording: {wording!r}"
-        )
+        ), f"JD prompt missing mandatory-signal rule for wording: {wording!r}"
 
     elif expected_priority == "preferred":
         # Prompt must teach the LLM what desirable-strength language looks like.
         assert any(
             signal in prompt
-            for signal in ("desirable", "bonus", "nice-to-have", "preferred",
-                           "advantageous")
-        ), (
-            f"JD prompt missing preferred-signal rule for wording: {wording!r}"
-        )
+            for signal in (
+                "desirable",
+                "bonus",
+                "nice-to-have",
+                "preferred",
+                "advantageous",
+            )
+        ), f"JD prompt missing preferred-signal rule for wording: {wording!r}"
 
     elif expected_priority == "unspecified":
         # Prompt must teach the LLM to fall back when importance is unclear.
         assert "unspecified" in prompt, (
             f"JD prompt missing unspecified fallback rule for wording: {wording!r}"
         )
-

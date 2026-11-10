@@ -49,10 +49,12 @@ jobs:
         run: uv sync --locked
 
       - name: Check Code Quality
-        run: uv run ruff check src/screening/ tests/
+        run: |
+          uv run ruff check src/screening/ tests/
+          uv run ruff format --check src/screening/ tests/
 
       - name: Check Types
-        run: uv run pyright
+        run: uv run mypy
 
       - name: Verify Shared Protobuf Imports
         env:

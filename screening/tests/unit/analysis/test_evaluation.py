@@ -1,8 +1,7 @@
 # =============================================================================
 # AI-ASSISTED TEST FILE
 # Generated with AI coding assistance.
-# Do not modify directly. Update the corresponding test-generation instructions
-# and regenerate this file when changes are required.
+# Maintained directly in the repository; no separate generator is configured.
 # =============================================================================
 
 from __future__ import annotations
@@ -538,3 +537,57 @@ async def test_evaluate_extended_section_labels_are_human_readable() -> None:
     assert label_by_id["certification"] == "Certifications"
     assert label_by_id["achievement"] == "Achievements"
     assert label_by_id["other"] == "Other"
+
+
+@pytest.mark.asyncio
+async def test_evaluate_section_scores_are_isolated_across_categories() -> None:
+    """Adding requirements in another section must not change the skills score.
+
+    Evaluates the skills section alone, then together with a certification
+    section, and asserts the skills score is identical in both cases.
+    """
+
+    skills_match = _make_match(
+        identifier="skills-python",
+        section="skills",
+        strength="partial",
+    )
+
+    cert_match = _make_match(
+        identifier="cert-aws",
+        section="certification",
+        strength="none",
+    )
+
+    # Evaluate skills alone.
+    evaluator_solo, _ = _make_evaluator(
+        {
+            "sections": [
+                {"id": "skills", "review": "Solo skills review."},
+            ],
+        }
+    )
+
+    solo_results = await evaluator_solo.evaluate([skills_match])
+    solo_skills_score = next(r.score for r in solo_results if r.id == "skills")
+
+    # Evaluate skills alongside certification.
+    evaluator_combined, _ = _make_evaluator(
+        {
+            "sections": [
+                {"id": "skills", "review": "Combined skills review."},
+                {"id": "certification", "review": "Combined cert review."},
+            ],
+        }
+    )
+
+    combined_results = await evaluator_combined.evaluate([skills_match, cert_match])
+    combined_skills_score = next(r.score for r in combined_results if r.id == "skills")
+
+    combined_certification_score = next(
+        result.score for result in combined_results if result.id == "certification"
+    )
+
+    assert solo_skills_score == 60
+    assert combined_skills_score == 60
+    assert combined_certification_score == 0
