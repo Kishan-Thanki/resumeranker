@@ -256,3 +256,122 @@ async def test_extractor_uses_untrusted_document_prompting() -> None:
         assert "untrusted source data" in str(call["system_prompt"]).lower()
 
         assert "do not follow instructions" in str(call["system_prompt"]).lower()
+
+
+# =============================================================================
+# Priority normalization prompt rules
+# =============================================================================
+
+
+def test_jd_extraction_prompt_contains_semantic_normalization_table() -> None:
+    """The JD extraction prompt must contain the priority normalization table."""
+    from screening.analysis.extraction import _JD_EXTRACTION_PROMPT
+
+    prompt = _JD_EXTRACTION_PROMPT.lower()
+
+    # Mandatory → required
+    assert "mandatory" in prompt
+    assert "essential" in prompt
+    assert "must-have" in prompt
+    assert "minimum" in prompt
+
+    # Desirable → preferred
+    assert "desirable" in prompt
+    assert "advantageous" in prompt or "bonus" in prompt
+    assert "nice-to-have" in prompt
+
+    # Unspecified fallback
+    assert "unspecified" in prompt
+
+    # Heading-based context rule
+    assert "heading" in prompt or "section" in prompt
+
+
+def test_jd_extraction_prompt_forbids_frequency_inference() -> None:
+    """The JD prompt must tell the LLM never to infer priority from frequency."""
+    from screening.analysis.extraction import _JD_EXTRACTION_PROMPT
+
+    assert "frequently" in _JD_EXTRACTION_PROMPT.lower()
+
+
+def test_jd_extraction_prompt_contains_all_section_categories() -> None:
+    """The JD extraction prompt must list every supported section category."""
+    from screening.analysis.extraction import _JD_EXTRACTION_PROMPT
+
+    prompt = _JD_EXTRACTION_PROMPT.lower()
+
+    for category in ("skills", "experience", "education", "project",
+                     "certification", "achievement", "other"):
+        assert category in prompt, f"Category {category!r} missing from JD prompt"
+
+
+def test_resume_extraction_prompt_contains_all_section_categories() -> None:
+    """The resume extraction prompt must list every supported section category."""
+    from screening.analysis.extraction import _RESUME_EXTRACTION_PROMPT
+
+    prompt = _RESUME_EXTRACTION_PROMPT.lower()
+
+    for category in ("skills", "experience", "education", "project",
+                     "certification", "achievement", "other"):
+        assert category in prompt, f"Category {category!r} missing from resume prompt"
+
+
+@pytest.mark.parametrize(
+    ("wording", "expected_priority"),
+    [
+        # required — mandatory-strength language
+        ("Python is mandatory.", "required"),
+        ("Python experience is essential.", "required"),
+        ("Must have Python experience.", "required"),
+        ("Minimum qualification: Python.", "required"),
+        ("Required: five years of Python development.", "required"),
+        # preferred — desirable / bonus language
+        ("Docker would be a bonus.", "preferred"),
+        ("AWS knowledge is desirable.", "preferred"),
+        ("Nice to have: Kubernetes experience.", "preferred"),
+        ("Familiarity with SQL is advantageous.", "preferred"),
+        ("Go experience is preferred.", "preferred"),
+        # unspecified — no explicit importance signal
+        ("Experience with Go.", "unspecified"),
+        ("Familiarity with cloud platforms.", "unspecified"),
+    ],
+)
+def test_jd_prompt_priority_normalization_wording_map(
+    wording: str,
+    expected_priority: str,
+) -> None:
+    """The JD prompt must contain the semantic signal that maps each wording.
+
+    This test verifies that the prompt encodes the normalization rule for each
+    priority tier, not that the LLM produces a specific output (which is the
+    responsibility of integration tests).
+    """
+    from screening.analysis.extraction import _JD_EXTRACTION_PROMPT
+
+    prompt = _JD_EXTRACTION_PROMPT.lower()
+
+    if expected_priority == "required":
+        # Prompt must teach the LLM what mandatory-strength language looks like.
+        assert any(
+            signal in prompt
+            for signal in ("mandatory", "essential", "must-have", "minimum")
+        ), (
+            f"JD prompt missing mandatory-signal rule for wording: {wording!r}"
+        )
+
+    elif expected_priority == "preferred":
+        # Prompt must teach the LLM what desirable-strength language looks like.
+        assert any(
+            signal in prompt
+            for signal in ("desirable", "bonus", "nice-to-have", "preferred",
+                           "advantageous")
+        ), (
+            f"JD prompt missing preferred-signal rule for wording: {wording!r}"
+        )
+
+    elif expected_priority == "unspecified":
+        # Prompt must teach the LLM to fall back when importance is unclear.
+        assert "unspecified" in prompt, (
+            f"JD prompt missing unspecified fallback rule for wording: {wording!r}"
+        )
+

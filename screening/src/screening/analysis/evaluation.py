@@ -2,6 +2,7 @@ from __future__ import annotations
 
 import json
 from collections.abc import Sequence
+from typing import get_args
 
 from pydantic import BaseModel, ConfigDict, Field
 
@@ -21,6 +22,9 @@ _SECTION_ORDER: tuple[SectionCategory, ...] = (
     "experience",
     "education",
     "project",
+    "certification",
+    "achievement",
+    "other",
 )
 
 _SECTION_LABELS: dict[SectionCategory, str] = {
@@ -28,23 +32,19 @@ _SECTION_LABELS: dict[SectionCategory, str] = {
     "experience": "Experience",
     "education": "Education",
     "project": "Projects",
+    "certification": "Certifications",
+    "achievement": "Achievements",
+    "other": "Other",
 }
 
 
 def _parse_section_category(value: str) -> SectionCategory:
     """Validate a string and return its canonical section category."""
 
-    if value == "skills":
-        return "skills"
+    _valid: set[str] = set(get_args(SectionCategory))
 
-    if value == "experience":
-        return "experience"
-
-    if value == "education":
-        return "education"
-
-    if value == "project":
-        return "project"
+    if value in _valid:
+        return value  # type: ignore[return-value]
 
     raise ValueError(f"Unknown screening section: {value!r}.")
 

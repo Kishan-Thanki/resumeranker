@@ -432,3 +432,109 @@ async def test_evaluate_rejects_invalid_review_schema() -> None:
                 _make_match(identifier="python"),
             ]
         )
+
+
+# =============================================================================
+# New section category tests
+# =============================================================================
+
+
+@pytest.mark.asyncio
+@pytest.mark.parametrize(
+    "section",
+    ["certification", "achievement", "other"],
+)
+async def test_evaluate_handles_extended_section_categories(
+    section: SectionCategory,
+) -> None:
+    """certification, achievement and other must flow through without error."""
+
+    evaluator, llm = _make_evaluator(
+        {
+            "sections": [
+                {
+                    "id": section,
+                    "review": f"Review for {section} section.",
+                },
+            ],
+        }
+    )
+
+    matches = [
+        _make_match(
+            identifier=f"{section}-item-1",
+            section=section,
+        ),
+    ]
+
+    results = await evaluator.evaluate(matches)
+
+    assert len(results) == 1
+    assert len(llm.calls) == 1
+
+    result = results[0]
+    assert result.id == section
+    assert result.score == 100
+    assert result.review == f"Review for {section} section."
+    assert len(result.requirements) == 1
+
+
+@pytest.mark.asyncio
+async def test_evaluate_returns_extended_sections_after_core_sections() -> None:
+    """Extended categories must appear after the four core sections in output."""
+
+    evaluator, _ = _make_evaluator(
+        {
+            "sections": [
+                {"id": "certification", "review": "Cert review."},
+                {"id": "achievement", "review": "Achievement review."},
+                {"id": "skills", "review": "Skills review."},
+                {"id": "other", "review": "Other review."},
+            ],
+        }
+    )
+
+    matches = [
+        _make_match(identifier="cert-1", section="certification"),
+        _make_match(identifier="achievement-1", section="achievement"),
+        _make_match(identifier="skills-1", section="skills"),
+        _make_match(identifier="other-1", section="other"),
+    ]
+
+    results = await evaluator.evaluate(matches)
+
+    ids = [result.id for result in results]
+
+    # skills must come before certification, achievement and other
+    assert ids.index("skills") < ids.index("certification")
+    assert ids.index("skills") < ids.index("achievement")
+    assert ids.index("skills") < ids.index("other")
+
+
+@pytest.mark.asyncio
+async def test_evaluate_extended_section_labels_are_human_readable() -> None:
+    """Extended section categories must have human-readable labels."""
+
+    evaluator, _ = _make_evaluator(
+        {
+            "sections": [
+                {"id": "certification", "review": "Good certs."},
+                {"id": "achievement", "review": "Great achievements."},
+                {"id": "other", "review": "Other items."},
+            ],
+        }
+    )
+
+    matches = [
+        _make_match(identifier="cert-1", section="certification"),
+        _make_match(identifier="ach-1", section="achievement"),
+        _make_match(identifier="other-1", section="other"),
+    ]
+
+    results = await evaluator.evaluate(matches)
+
+    label_by_id = {result.id: result.label for result in results}
+
+    assert label_by_id["certification"] == "Certifications"
+    assert label_by_id["achievement"] == "Achievements"
+    assert label_by_id["other"] == "Other"

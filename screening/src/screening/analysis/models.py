@@ -11,6 +11,9 @@ SectionCategory = Literal[
     "experience",
     "education",
     "project",
+    "certification",
+    "achievement",
+    "other",
 ]
 
 RequirementPriority = Literal[
