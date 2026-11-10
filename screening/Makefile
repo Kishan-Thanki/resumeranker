@@ -44,4 +44,4 @@ docker-run:
 clean:
 	find src tests -type d -name "__pycache__" -prune -exec rm -rf {} +
 	find src tests -type f \( -name "*.pyc" -o -name "*.pyo" \) -delete
-	rm -rf .pytest_cache .coverage htmlcov .mypy_cache .ruff_cache dist build
+	rm -rf .pytest_cache .coverage .coverage.* htmlcov .mypy_cache .ruff_cache dist build

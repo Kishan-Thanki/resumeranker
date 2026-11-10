@@ -1,7 +1,7 @@
 [project]
 name = "screening"
 version = "0.1.0"
-description = "Resume and job description screening engine"
+description = "Resume and Job description screening engine"
 requires-python = ">=3.12,<3.13"
 
 dependencies = [
