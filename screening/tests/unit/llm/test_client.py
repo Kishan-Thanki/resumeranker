@@ -63,6 +63,23 @@ def _install_fake_instructor(
         "from_litellm",
         factory,
     )
+    monkeypatch.setattr(
+        client_module.strategy,
+        "resolve_client_strategy",
+        Mock(
+            return_value=(
+                client_module.instructor.Mode.JSON_SCHEMA,
+                frozenset(
+                    {
+                        "max_tokens",
+                        "temperature",
+                        "top_p",
+                        "reasoning_effort",
+                    }
+                ),
+            )
+        ),
+    )
 
     return factory, create
 
@@ -74,7 +91,10 @@ def test_client_wraps_litellm_async_completion(
 
     client = LiteLLMClient(_make_config())
 
-    factory.assert_called_once_with(client_module.acompletion)
+    factory.assert_called_once_with(
+        client_module.acompletion,
+        mode=client_module.instructor.Mode.JSON_SCHEMA,
+    )
     assert isinstance(client, LiteLLMClient)
 
 
@@ -95,6 +115,9 @@ async def test_generate_structured_passes_all_configured_options(
         timeout_seconds=25.0,
         max_retries=3,
         max_tokens=1024,
+        temperature=0.2,
+        top_p=0.9,
+        reasoning_effort="medium",
     )
 
     client = LiteLLMClient(config)
@@ -107,7 +130,10 @@ async def test_generate_structured_passes_all_configured_options(
 
     assert result is expected
 
-    factory.assert_called_once_with(client_module.acompletion)
+    factory.assert_called_once_with(
+        client_module.acompletion,
+        mode=client_module.instructor.Mode.JSON_SCHEMA,
+    )
 
     create.assert_awaited_once_with(
         model="openai/gpt-4o-mini",
@@ -127,6 +153,9 @@ async def test_generate_structured_passes_all_configured_options(
         api_key="test-api-key",
         api_base="https://example.com/v1",
         max_tokens=1024,
+        temperature=0.2,
+        top_p=0.9,
+        reasoning_effort="medium",
     )
 
 
@@ -322,3 +351,56 @@ async def test_generate_structured_returns_pydantic_response(
     assert isinstance(result, ExampleResponse)
     assert result.answer == "Validated response"
     create.assert_awaited_once()
+
+
+def test_client_rejects_unsupported_generation_parameters(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    _install_fake_instructor(monkeypatch)
+
+    monkeypatch.setattr(
+        client_module.strategy,
+        "resolve_client_strategy",
+        Mock(
+            return_value=(
+                client_module.instructor.Mode.JSON_SCHEMA,
+                frozenset({"temperature"}),
+            )
+        ),
+    )
+
+    with pytest.raises(
+        client_module.strategy.LLMStrategyError,
+        match="max_tokens",
+    ):
+        LiteLLMClient(
+            _make_config(max_tokens=1024),
+        )
+
+
+def test_client_skips_parameter_metadata_for_custom_endpoint(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    _install_fake_instructor(monkeypatch)
+
+    strategy_lookup = Mock(
+        return_value=(client_module.instructor.Mode.JSON_SCHEMA, None)
+    )
+    monkeypatch.setattr(
+        client_module.strategy,
+        "resolve_client_strategy",
+        strategy_lookup,
+    )
+
+    config = _make_config(
+        api_base="https://example.com/v1",
+        max_tokens=1024,
+        temperature=0.2,
+        top_p=0.9,
+        reasoning_effort="medium",
+    )
+
+    client = LiteLLMClient(config)
+
+    assert isinstance(client, LiteLLMClient)
+    strategy_lookup.assert_called_once_with(config)

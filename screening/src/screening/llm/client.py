@@ -7,6 +7,7 @@ from litellm import acompletion
 from pydantic import BaseModel
 
 from screening.common.validation import require_non_empty_prompt_str
+from screening.llm import strategy
 from screening.llm.config import LLMConfig
 from screening.llm.interfaces import ResponseT
 
@@ -16,7 +17,32 @@ class LiteLLMClient:
 
     def __init__(self, config: LLMConfig) -> None:
         self._config = config
-        self._client = instructor.from_litellm(acompletion)
+        mode, supported_parameters = strategy.resolve_client_strategy(config)
+
+        configured_parameters = {
+            "max_tokens": config.max_tokens,
+            "temperature": config.temperature,
+            "top_p": config.top_p,
+            "reasoning_effort": config.reasoning_effort,
+        }
+
+        if supported_parameters is not None:
+            unsupported = [
+                name
+                for name, value in configured_parameters.items()
+                if value is not None and name not in supported_parameters
+            ]
+
+            if unsupported:
+                raise strategy.LLMStrategyError(
+                    f"Model '{config.model}' does not support configured "
+                    f"generation parameter(s): {', '.join(unsupported)}."
+                )
+
+        self._client = instructor.from_litellm(
+            acompletion,
+            mode=mode,
+        )
 
     async def generate_structured(
         self,
@@ -57,8 +83,16 @@ class LiteLLMClient:
         if self._config.api_base is not None:
             request_options["api_base"] = self._config.api_base
 
-        if self._config.max_tokens is not None:
-            request_options["max_tokens"] = self._config.max_tokens
+        for name in (
+            "max_tokens",
+            "temperature",
+            "top_p",
+            "reasoning_effort",
+        ):
+            value = getattr(self._config, name)
+
+            if value is not None:
+                request_options[name] = value
 
         result = await self._client.chat.completions.create(
             **request_options,

@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 import os
+from typing import Literal
 
 from pydantic import (
     BaseModel,
@@ -37,6 +38,15 @@ class LLMConfig(BaseModel):
         description="Custom API endpoint when required by the provider.",
     )
 
+    structured_output_mode: Literal[
+        "auto",
+        "json_schema",
+        "tools",
+    ] = Field(
+        default="auto",
+        description="Structured-output strategy used by Instructor.",
+    )
+
     timeout_seconds: float = Field(
         default=90.0,
         gt=0,
@@ -52,6 +62,25 @@ class LLMConfig(BaseModel):
     max_tokens: int | None = Field(
         default=None,
         gt=0,
+    )
+
+    temperature: float | None = Field(
+        default=None,
+        ge=0,
+        le=2,
+        allow_inf_nan=False,
+    )
+
+    top_p: float | None = Field(
+        default=None,
+        ge=0,
+        le=1,
+        allow_inf_nan=False,
+    )
+
+    reasoning_effort: str | None = Field(
+        default=None,
+        min_length=1,
     )
 
     @field_validator("api_key")
@@ -74,9 +103,13 @@ def load() -> LLMConfig:
         "LLM_MODEL": "model",
         "LLM_API_KEY": "api_key",
         "LLM_API_BASE": "api_base",
+        "LLM_STRUCTURED_OUTPUT_MODE": "structured_output_mode",
         "LLM_TIMEOUT_SECONDS": "timeout_seconds",
         "LLM_MAX_RETRIES": "max_retries",
         "LLM_MAX_TOKENS": "max_tokens",
+        "LLM_TEMPERATURE": "temperature",
+        "LLM_TOP_P": "top_p",
+        "LLM_REASONING_EFFORT": "reasoning_effort",
     }
 
     for environment_name, field_name in environment_mapping.items():

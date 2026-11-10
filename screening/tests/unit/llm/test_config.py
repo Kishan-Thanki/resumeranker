@@ -7,6 +7,8 @@
 
 from __future__ import annotations
 
+from typing import Literal, cast
+
 import pytest
 from pydantic import SecretStr, ValidationError
 
@@ -19,6 +21,10 @@ _ENVIRONMENT_VARIABLES = (
     "LLM_TIMEOUT_SECONDS",
     "LLM_MAX_RETRIES",
     "LLM_MAX_TOKENS",
+    "LLM_TEMPERATURE",
+    "LLM_TOP_P",
+    "LLM_REASONING_EFFORT",
+    "LLM_STRUCTURED_OUTPUT_MODE",
 )
 
 
@@ -43,6 +49,10 @@ def test_load_reads_all_environment_variables(
     monkeypatch.setenv("LLM_TIMEOUT_SECONDS", "25.5")
     monkeypatch.setenv("LLM_MAX_RETRIES", "3")
     monkeypatch.setenv("LLM_MAX_TOKENS", "2048")
+    monkeypatch.setenv("LLM_TEMPERATURE", "0.2")
+    monkeypatch.setenv("LLM_TOP_P", "0.9")
+    monkeypatch.setenv("LLM_REASONING_EFFORT", "medium")
+    monkeypatch.setenv("LLM_STRUCTURED_OUTPUT_MODE", "tools")
 
     config = load()
 
@@ -53,6 +63,10 @@ def test_load_reads_all_environment_variables(
     assert config.timeout_seconds == 25.5
     assert config.max_retries == 3
     assert config.max_tokens == 2048
+    assert config.temperature == 0.2
+    assert config.top_p == 0.9
+    assert config.reasoning_effort == "medium"
+    assert config.structured_output_mode == "tools"
 
 
 def test_load_uses_defaults_for_optional_environment_variables(
@@ -68,7 +82,11 @@ def test_load_uses_defaults_for_optional_environment_variables(
     assert config.api_base is None
     assert config.timeout_seconds == 90.0
     assert config.max_retries == 2
+    assert config.temperature is None
+    assert config.top_p is None
+    assert config.reasoning_effort is None
     assert config.max_tokens is None
+    assert config.structured_output_mode == "auto"
 
 
 def test_load_requires_model(
@@ -145,6 +163,16 @@ def test_load_rejects_empty_api_key(
         ("LLM_MAX_TOKENS", "0"),
         ("LLM_MAX_TOKENS", "-10"),
         ("LLM_MAX_TOKENS", "invalid"),
+        ("LLM_TEMPERATURE", "-0.1"),
+        ("LLM_TEMPERATURE", "2.1"),
+        ("LLM_TEMPERATURE", "inf"),
+        ("LLM_TEMPERATURE", "nan"),
+        ("LLM_TEMPERATURE", "invalid"),
+        ("LLM_TOP_P", "-0.1"),
+        ("LLM_TOP_P", "1.1"),
+        ("LLM_TOP_P", "inf"),
+        ("LLM_TOP_P", "nan"),
+        ("LLM_TOP_P", "invalid"),
     ],
 )
 def test_load_rejects_invalid_environment_values(
@@ -186,6 +214,9 @@ def test_load_treats_blank_optional_values_as_unset(
     monkeypatch.setenv("LLM_MAX_TOKENS", "")
     monkeypatch.setenv("LLM_TIMEOUT_SECONDS", " ")
     monkeypatch.setenv("LLM_MAX_RETRIES", "")
+    monkeypatch.setenv("LLM_TEMPERATURE", " ")
+    monkeypatch.setenv("LLM_TOP_P", "")
+    monkeypatch.setenv("LLM_REASONING_EFFORT", " ")
 
     config = load()
 
@@ -193,6 +224,9 @@ def test_load_treats_blank_optional_values_as_unset(
     assert config.max_tokens is None
     assert config.timeout_seconds == 90.0
     assert config.max_retries == 2
+    assert config.temperature is None
+    assert config.top_p is None
+    assert config.reasoning_effort is None
 
 
 def test_config_requires_api_key() -> None:
@@ -237,3 +271,56 @@ def test_config_rejects_whitespace_only_secret_key() -> None:
             model="openai/gpt-4o-mini",
             api_key=SecretStr("   "),
         )
+
+
+def test_config_rejects_whitespace_only_reasoning_effort() -> None:
+    with pytest.raises(ValidationError):
+        LLMConfig(
+            model="openai/gpt-4o-mini",
+            api_key=SecretStr("test-api-key"),
+            reasoning_effort="   ",
+        )
+
+
+@pytest.mark.parametrize(
+    "mode",
+    ["auto", "json_schema", "tools"],
+)
+def test_config_accepts_structured_output_modes(
+    mode: Literal["auto", "json_schema", "tools"],
+) -> None:
+    config = LLMConfig(
+        model="openai/gpt-4o-mini",
+        api_key=SecretStr("test-api-key"),
+        structured_output_mode=mode,
+    )
+
+    assert config.structured_output_mode == mode
+
+
+@pytest.mark.parametrize(
+    "mode",
+    ["", "invalid", "JSON_SCHEMA", "json"],
+)
+def test_config_rejects_invalid_structured_output_modes(mode: str) -> None:
+    with pytest.raises(ValidationError):
+        LLMConfig(
+            model="openai/gpt-4o-mini",
+            api_key=SecretStr("test-api-key"),
+            structured_output_mode=cast(
+                Literal["auto", "json_schema", "tools"],
+                mode,
+            ),
+        )
+
+
+def test_load_treats_blank_structured_output_mode_as_unset(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    _clear_environment(monkeypatch)
+    _set_required_environment(monkeypatch)
+    monkeypatch.setenv("LLM_STRUCTURED_OUTPUT_MODE", " ")
+
+    config = load()
+
+    assert config.structured_output_mode == "auto"
