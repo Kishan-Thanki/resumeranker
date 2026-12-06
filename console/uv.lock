@@ -201,7 +201,7 @@ dev = [
 [package.metadata]
 requires-dist = [
     { name = "fastapi", specifier = ">=0.115,<1" },
-    { name = "grpcio", specifier = ">=1.64.1" },
+    { name = "grpcio", specifier = ">=1.86.0" },
     { name = "markdown-it-py", specifier = ">=3,<5" },
     { name = "protobuf", specifier = ">=7.36.2" },
     { name = "python-dotenv", specifier = ">=1.0.0" },

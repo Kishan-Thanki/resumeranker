@@ -12,7 +12,7 @@ click==8.5.1
     # via uvicorn
 fastapi==0.162.5
     # via console
-grpcio==1.85.1
+grpcio==1.86.0
     # via console
 h11==0.16.0
     # via uvicorn
