@@ -42,6 +42,8 @@ class LLMConfig(BaseModel):
         "auto",
         "json_schema",
         "tools",
+        "json",
+        "strict_json_schema",
     ] = Field(
         default="auto",
         description="Structured-output strategy used by Instructor.",
@@ -57,6 +59,30 @@ class LLMConfig(BaseModel):
         default=2,
         ge=0,
         le=5,
+    )
+
+    max_concurrent_requests: int = Field(
+        default=1,
+        ge=1,
+        le=10,
+    )
+
+    rate_limit_max_retries: int = Field(
+        default=2,
+        ge=0,
+        le=5,
+    )
+
+    rate_limit_initial_delay_seconds: float = Field(
+        default=5.0,
+        gt=0,
+        allow_inf_nan=False,
+    )
+
+    rate_limit_max_delay_seconds: float = Field(
+        default=30.0,
+        gt=0,
+        allow_inf_nan=False,
     )
 
     max_tokens: int | None = Field(
@@ -106,6 +132,10 @@ def load() -> LLMConfig:
         "LLM_STRUCTURED_OUTPUT_MODE": "structured_output_mode",
         "LLM_TIMEOUT_SECONDS": "timeout_seconds",
         "LLM_MAX_RETRIES": "max_retries",
+        "LLM_MAX_CONCURRENT_REQUESTS": "max_concurrent_requests",
+        "LLM_RATE_LIMIT_MAX_RETRIES": "rate_limit_max_retries",
+        "LLM_RATE_LIMIT_INITIAL_DELAY_SECONDS": "rate_limit_initial_delay_seconds",
+        "LLM_RATE_LIMIT_MAX_DELAY_SECONDS": "rate_limit_max_delay_seconds",
         "LLM_MAX_TOKENS": "max_tokens",
         "LLM_TEMPERATURE": "temperature",
         "LLM_TOP_P": "top_p",

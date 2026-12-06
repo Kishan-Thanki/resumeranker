@@ -284,10 +284,10 @@ def test_config_rejects_whitespace_only_reasoning_effort() -> None:
 
 @pytest.mark.parametrize(
     "mode",
-    ["auto", "json_schema", "tools"],
+    ["auto", "json_schema", "tools", "json"],
 )
 def test_config_accepts_structured_output_modes(
-    mode: Literal["auto", "json_schema", "tools"],
+    mode: Literal["auto", "json_schema", "tools", "json"],
 ) -> None:
     config = LLMConfig(
         model="openai/gpt-4o-mini",
@@ -300,7 +300,7 @@ def test_config_accepts_structured_output_modes(
 
 @pytest.mark.parametrize(
     "mode",
-    ["", "invalid", "JSON_SCHEMA", "json"],
+    ["", "invalid", "JSON_SCHEMA"],
 )
 def test_config_rejects_invalid_structured_output_modes(mode: str) -> None:
     with pytest.raises(ValidationError):

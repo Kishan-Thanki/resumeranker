@@ -4,7 +4,7 @@ import json
 from collections.abc import Sequence
 from typing import cast, get_args
 
-from pydantic import BaseModel, ConfigDict, Field
+from pydantic import BaseModel, ConfigDict, Field, field_validator
 
 from screening.common.validation import require_sequence
 from screening.llm.interfaces import StructuredLLM
@@ -91,6 +91,15 @@ class _SectionReview(BaseModel):
         min_length=1,
         max_length=400,
     )
+
+    @field_validator("review", mode="before")
+    @classmethod
+    def limit_review_length(cls, value: object) -> object:
+        """Bound generated prose without weakening schema validation."""
+        if isinstance(value, str) and len(value) > 400:
+            return value[:397].rstrip() + "..."
+
+        return value
 
 
 class _SectionReviewOutput(BaseModel):

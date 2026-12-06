@@ -20,7 +20,7 @@ def _make_config(
     *,
     model: str = "groq/openai/gpt-oss-20b",
     api_base: str | None = None,
-    structured_output_mode: Literal["auto", "json_schema", "tools"] = "auto",
+    structured_output_mode: Literal["auto", "json_schema", "tools", "json"] = "auto",
 ) -> LLMConfig:
     return LLMConfig(
         model=model,
@@ -150,6 +150,7 @@ def test_wraps_model_metadata_errors(
     [
         ("json_schema", instructor.Mode.JSON_SCHEMA),
         ("tools", instructor.Mode.TOOLS),
+        ("json", instructor.Mode.JSON),
     ],
 )
 def test_uses_explicit_mode_for_custom_api_base(

@@ -36,6 +36,8 @@ def _select_mode(
     explicit_modes = {
         "json_schema": instructor.Mode.JSON_SCHEMA,
         "tools": instructor.Mode.TOOLS,
+        "json": instructor.Mode.JSON,
+        "strict_json_schema": instructor.Mode.JSON_SCHEMA,
     }
 
     if config.structured_output_mode in explicit_modes:

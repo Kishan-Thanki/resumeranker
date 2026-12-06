@@ -368,6 +368,33 @@ async def test_match_rejects_invalid_claim_input() -> None:
 
 
 @pytest.mark.asyncio
+async def test_match_recovers_unsupported_positive_verdict() -> None:
+    matcher, _ = _make_matcher(
+        {
+            "verdicts": [
+                {
+                    "id": "requirement-0001",
+                    "match_strength": "strong",
+                    "supporting_claim_ids": [],
+                },
+            ],
+        }
+    )
+
+    results = await matcher.match(
+        requirements=_make_requirements(),
+        claims=_make_claims(),
+    )
+
+    assert len(results) == 1
+    assert results[0].match_strength == "none"
+    assert results[0].resume_evidence == []
+    assert results[0].note == (
+        "No verified resume claim was referenced to support this requirement."
+    )
+
+
+@pytest.mark.asyncio
 @pytest.mark.parametrize(
     ("response_data", "expected_error"),
     [
@@ -444,18 +471,6 @@ async def test_match_rejects_invalid_claim_input() -> None:
                 ],
             },
             "cannot have supporting claims",
-        ),
-        (
-            {
-                "verdicts": [
-                    {
-                        "id": "requirement-0001",
-                        "match_strength": "strong",
-                        "supporting_claim_ids": [],
-                    },
-                ],
-            },
-            "without supporting claims",
         ),
     ],
 )
