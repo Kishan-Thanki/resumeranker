@@ -58,7 +58,7 @@ dev = [
     "mypy",
     "pytest>=9.1.1",
     "pytest-cov>=7.1.0",
-    "ruff>=0.8.0",
+    "ruff>=0.17.6",
     "pip-audit>=2.10.1",
     "types-grpcio>=1.85.0.20261028",
     "types-protobuf>=7.35.1.20260906",
