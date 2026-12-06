@@ -28,7 +28,7 @@ protobuf==7.36.2
     # via console
 pydantic==2.14.3
     # via fastapi
-pydantic-core==2.50.4
+pydantic-core==2.50.5
     # via pydantic
 python-dotenv==1.2.4
     # via console
