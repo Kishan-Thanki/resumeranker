@@ -24,3 +24,7 @@ docs/
 
 README.md
 LICENSE
+
+# Allow locally downloaded Linux wheels
+!wheelhouse/
+!wheelhouse/*.whl

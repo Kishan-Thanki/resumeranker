@@ -50,3 +50,6 @@ coverage.xml
 .DS_Store
 Thumbs.db
 .Trashes
+
+# Offline Linux wheels used for Docker builds
+wheelhouse/

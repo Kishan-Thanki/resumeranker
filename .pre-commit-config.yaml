@@ -17,10 +17,3 @@ repos:
         language: system
         pass_filenames: false
         files: ^\.github/workflows/.*\.(yml|yaml)$
-
-      - id: docker-compose-config
-        name: Validate Docker Compose configuration
-        entry: docker compose -f deploy/docker-compose.yml config
-        language: system
-        pass_filenames: false
-        files: ^deploy/docker-compose\.yml$

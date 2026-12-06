@@ -2,9 +2,8 @@
 * @Kishan-Thanki
 
 # Service ownership
-/analysis_engine/    @Kishan-Thanki
-/analysis_dashboard/ @Kishan-Thanki
-/analysis_proxy/     @Kishan-Thanki
+/screening/          @Kishan-Thanki
+/console/            @Kishan-Thanki
 
 # Shared contracts
 /shared/proto/       @Kishan-Thanki

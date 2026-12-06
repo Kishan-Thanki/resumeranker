@@ -1,13 +1,17 @@
 [project]
 name = "console"
 version = "0.1.0"
-description = "Streamlit application for ResumeRanker."
+description = "FastAPI web console for ResumeRanker."
 requires-python = ">=3.12,<3.13"
 
 dependencies = [
+    "fastapi>=0.115,<1",
     "grpcio>=1.64.1",
+    "markdown-it-py>=3,<5",
     "protobuf>=7.36.2",
-    "streamlit[performance]>=1.52.0",
+    "python-dotenv>=1.0.0",
+    "python-multipart>=0.0.20,<1",
+    "uvicorn>=0.30,<1",
 ]
 
 [project.scripts]
@@ -42,7 +46,6 @@ show_error_codes = true
 warn_unused_configs = true
 
 [tool.pytest.ini_options]
-asyncio_mode = "auto"
 testpaths = ["tests"]
 python_files = ["test_*.py"]
 pythonpath = ["src"]
@@ -59,4 +62,5 @@ dev = [
     "pip-audit>=2.10.1",
     "types-grpcio>=1.85.0.20261028",
     "types-protobuf>=7.35.1.20260906",
+    "httpx>=0.27,<1",
 ]

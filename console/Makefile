@@ -1,6 +1,6 @@
 VENV ?= .venv
 PYTHON ?= $(VENV)/bin/python
-COMMAND ?= $(VENV)/bin/console
+STREAMLIT ?= $(VENV)/bin/streamlit
 IMAGE ?= console:latest
 
 .PHONY: help test test-cov lint typecheck format run docker-build docker-run clean

@@ -1,0 +1,28 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<meta name="color-scheme" content="light" />
+<title>ResumeRanker — Candidate analysis</title>
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<div class="app">
+<aside class="sidebar" id="sidebar">
+ <div class="brand"><div class="logo" aria-label="RR logo">RR</div><div><strong>ResumeRanker</strong><small>RESUME ANALYSIS</small></div></div>
+ <button class="nav-button" data-page="overview" disabled aria-disabled="true"><span>▦</span> Overview</button>
+ <button class="nav-button" data-page="requirements" disabled aria-disabled="true"><span>☷</span> Requirements</button>
+ <button class="nav-button active" data-page="new"><span>⊞</span> New analysis</button>
+ <div class="nav-bottom"><div class="nav-caption">Support</div><button class="nav-button" id="termsButton"><span>ⓘ</span> Privacy & terms</button><div class="help-card"><span class="spark">✧</span><strong>Evidence over assumptions</strong><p>Clear, traceable matching between job requirements and resume claims.</p></div></div>
+</aside>
+<main class="main"><header class="topbar"><div style="display:flex;align-items:center;gap:12px"><button class="mobile-menu" id="mobileMenu" aria-label="Toggle menu">☰</button><div class="crumb"><b id="crumb">New analysis</b></div></div><div class="top-actions"><button class="icon-btn" aria-label="Help" id="topHelp">ⓘ</button></div></header>
+<div class="workspace">
+<section class="page" id="page-overview"><div id="overviewContent"></div></section>
+<section class="page" id="page-requirements"><div class="head"><div><div class="eyebrow">EVIDENCE EXPLORER</div><h1>Requirements & evidence</h1><p>Inspect the reasoning behind each match and compare source quotations.</p></div></div><div class="toolbar"><input class="search" id="reqSearch" placeholder="Search requirements, technologies, explanations..." aria-label="Search requirements" /><select id="strengthFilter" class="select" aria-label="Filter strength"><option value="all">All strengths</option><option value="strong">Strong</option><option value="partial">Partial</option><option value="weak">Weak</option><option value="none">No match</option></select><select id="sectionFilter" class="select" aria-label="Filter section"><option value="all">All sections</option></select></div><div class="requirements-list" id="reqList"></div><p class="footnote">Source quotations are shown as provided by the analysis result. Redaction placeholders may appear.</p></section>
+<section class="page active" id="page-new"><div class="head"><div><div class="eyebrow">NEW EVALUATION</div><h1>Start a new analysis</h1><p>Compare a resume with a job description in a structured, evidence-first report.</p></div></div><div class="upload-layout"><label class="upload" id="resumeDrop"><div class="upl-icon">▤</div><h3>Candidate resume</h3><p>Choose or drag a resume PDF here</p><p class="chosen" id="resumeName">PDF document</p><input type="file" accept="application/pdf,.pdf" id="resumeInput" /></label><label class="upload" id="jdDrop"><div class="upl-icon">▧</div><h3>Job description</h3><p>Choose or drag a job description PDF here</p><p class="chosen" id="jdName">PDF document</p><input type="file" accept="application/pdf,.pdf" id="jdInput" /></label></div><div class="notice"><b>Privacy first.</b> Documents are analyzed in memory; content is sent to the configured AI provider. No account or saved report history is created.</div><div style="display:flex;gap:12px;align-items:center;margin-top:24px"><button class="btn primary" id="analyzeBtn" disabled>Analyze documents &nbsp; →</button><button class="btn" id="clearBtn" type="button">Clear</button></div><label class="consent"><input type="checkbox" id="consentCheck"><span>I have read and agree to the <button class="icon-btn" style="font-size:12px;text-decoration:underline;color:#6257d8" type="button" id="viewTermsInline">Privacy & terms</button> notice, including processing through a configured AI provider.</span></label><div class="status-line" id="statusLine" role="status" aria-live="polite"></div></section>
+</div></main></div>
+<dialog id="termsDialog" style="border:1px solid #e3e5f3;border-radius:16px;max-width:540px;width:calc(100% - 34px);padding:27px;color:#303751;box-shadow:0 40px 90px #28204d30"><h2 style="font-family:Manrope,sans-serif;margin-top:0">Privacy & terms</h2><div id="termsBody" style="white-space:pre-wrap;line-height:1.7;color:#75809c;font-size:12px;max-height:54vh;overflow:auto">Loading the privacy notice...</div><form method="dialog" style="text-align:right"><button class="btn primary">Close</button></form></dialog>
+<script src="app.js" defer></script>
+</body>
+</html>
