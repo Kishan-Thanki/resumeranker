@@ -11,7 +11,7 @@ dependencies = [
     "protobuf>=7.36.2",
     "python-dotenv>=1.0.0",
     "python-multipart>=0.0.20,<1",
-    "uvicorn>=0.30,<1",
+    "uvicorn>=0.55.0,<1",
 ]
 
 [project.scripts]

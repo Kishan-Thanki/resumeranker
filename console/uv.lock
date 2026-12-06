@@ -206,7 +206,7 @@ requires-dist = [
     { name = "protobuf", specifier = ">=7.36.2" },
     { name = "python-dotenv", specifier = ">=1.0.0" },
     { name = "python-multipart", specifier = ">=0.0.20,<1" },
-    { name = "uvicorn", specifier = ">=0.30,<1" },
+    { name = "uvicorn", specifier = ">=0.55.0,<1" },
 ]
 
 [package.metadata.requires-dev]
