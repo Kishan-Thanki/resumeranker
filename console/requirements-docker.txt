@@ -24,7 +24,7 @@ mdurl==0.1.2
     # via markdown-it-py
 opentelemetry-api==1.45.2
     # via fastapi
-protobuf==7.36.2
+protobuf==7.37.0
     # via console
 pydantic==2.14.3
     # via fastapi
